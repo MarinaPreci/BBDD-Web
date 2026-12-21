@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actividades UT5 · Activities Unit 5 — Consultas (DML)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  
+  :root{
+    --bg: #262626;
+    --bg-alt: #2e2e2e;
+    --panel: #333333;
+    --line: #4a4a4a;
+    --ink: #ece9e0;
+    --ink-soft: #a6acc4;
+    --ink-dim: #8a90ac;
+    --clay: #3acfba;
+    --clay-soft: #a9ecdf;
+    --teal: #49a89c;
+    --teal-soft: #bfe3dd;
+    --ok: #6fbf8b;
+    --link: var(--teal-soft);
+    --accent-text: var(--clay-soft);
+    --nav-bg: rgba(18,20,28,.9);
+    --max: min(90vw, 1400px);
+    --maxw: min(96vw, 1800px);
+    --radius: 3px;
+  }
+  html[data-theme="light"]{
+    --bg:#f7f4ec; --bg-alt:#efe9d8; --panel:#ffffff; --line:#ded5bd;
+    --ink:#221f18; --ink-soft:#55503f; --ink-dim:#837c65;
+    --link:#166f64; --accent-text:#0e8a76; --nav-bg: rgba(247,244,236,.9);
+    --ok:#1f8a5c;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; font-size:18px;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;font-size:1.25rem;}
+  ::selection{background:var(--clay);color:#12211e;}
+  h1,h2,h3,h4{font-family:'Fraunces',serif;font-weight:700;line-height:1.15;margin:0 0 .5em;letter-spacing:-0.01em;}
+  p{margin:0 0 1em;}
+  a{color:var(--link);}
+  a:hover{color:var(--accent-text);}
+  code{font-family:'Spline Sans Mono',monospace;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:3px;font-size:1em;}
+
+  [data-i18n]{display:none;}
+  #ut5-app[data-lang="es"] [data-i18n="es"]{display:revert;}
+  #ut5-app[data-lang="en"] [data-i18n="en"]{display:revert;}
+
+  .langbar{position:fixed;top:0;right:0;z-index:60;display:flex;gap:0;margin:16px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,.35);}
+  .langbar button{font-family:'Spline Sans Mono',monospace;font-size:16px;letter-spacing:.03em;background:none;border:none;color:var(--ink-dim);padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .2s ease,color .2s ease;}
+  .langbar button.active{background:var(--clay);color:#0d211c;}
+
+  nav.toc{position:sticky;top:0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  nav.toc .inner{max-width:var(--maxw);margin:0 auto;padding:16px 150px 16px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;}
+  nav.toc .brand{font-family:'Fraunces',serif;font-weight:700;color:var(--ink);font-size:16px;}
+  nav.toc .back{font-family:'Spline Sans Mono',monospace;font-size:16px;color:var(--ink-soft);text-decoration:none;}
+
+  header.hero{padding:110px 24px 70px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse 900px 500px at 10% -10%, rgba(207,139,58,.16), transparent 60%),radial-gradient(ellipse 700px 500px at 100% 0%, rgba(73,168,156,.13), transparent 55%);}
+  .hero-inner{max-width:var(--maxw);margin:0 auto;}
+  .kicker{font-family:'Spline Sans Mono',monospace;font-size:19px;color:var(--accent-text);letter-spacing:.04em;margin-bottom:14px;display:block;}
+  .hero h1{font-size:clamp(2rem,5vw,3.4rem);max-width:100%;}
+  .hero .lede{font-size:1.25rem;color:var(--ink-soft);max-width:100%;margin-top:16px;}
+
+  .instructions{max-width:var(--maxw);margin:40px auto 0;padding:0 24px;}
+  .instructions .box{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--clay);border-radius:var(--radius);padding:20px 24px;color:var(--ink-soft);font-size:1rem;}
+  .instructions .box strong{color:var(--ink);}
+
+  main{max-width:var(--maxw);margin:0 auto;padding:60px 24px 100px;}
+
+  .q-block{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:26px;background:var(--panel);overflow:hidden;}
+  .q-head{display:flex;align-items:flex-start;gap:16px;padding:24px 26px 18px;}
+  .q-num{font-family:'Fraunces',serif;font-weight:700;font-size:1.5rem;color:var(--accent-text);flex-shrink:0;line-height:1;}
+  .q-body{flex:1;min-width:0;}
+  .q-tag{font-family:'Spline Sans Mono',monospace;font-size:16px;color:var(--link);letter-spacing:.04em;display:block;margin-bottom:8px;}
+  .q-body h3{font-size:1.08rem;margin-bottom:10px;color:var(--ink);font-family:'Inter',sans-serif;font-weight:600;}
+  .q-body p{color:var(--ink-soft);font-size:1rem;}
+  .q-body ul,.q-body ol{color:var(--ink-soft);font-size:1rem;padding-left:22px;margin:0 0 10px;}
+  .q-body ul li, .q-body ol li{margin-bottom:5px;}
+
+  details.answer{border-top:1px solid var(--line);}
+  details.answer summary{cursor:pointer;list-style:none;padding:14px 26px;font-family:'Spline Sans Mono',monospace;font-size:16px;letter-spacing:.03em;color:var(--ok);display:flex;align-items:center;gap:8px;user-select:none;}
+  details.answer summary::-webkit-details-marker{display:none;}
+  details.answer summary::before{content:"▸";display:inline-block;transition:transform .18s ease;color:var(--ok);}
+  details.answer[open] summary::before{transform:rotate(90deg);}
+  details.answer .answer-body{padding:0 26px 24px;color:var(--ink-soft);font-size:1rem;background:rgba(111,191,139,.05);}
+  details.answer .answer-body strong{color:var(--ink);}
+  details.answer .answer-body table{width:100%;border-collapse:collapse;margin-top:10px;font-size:1rem;}
+  details.answer .answer-body td,details.answer .answer-body th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;}
+  details.answer .answer-body code{background:rgba(255,255,255,.08);}
+
+  .pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+  .pillrow .pill{font-family:'Spline Sans Mono',monospace;font-size:16px;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;}
+
+  .section-title{display:flex;align-items:center;gap:14px;margin:64px 0 26px;}
+  .section-title:first-of-type{margin-top:0;}
+  .section-title .n{font-family:'Spline Sans Mono',monospace;color:var(--ink-dim);font-size:16px;}
+  .section-title h2{font-size:1.5rem;margin:0;}
+  .section-title .line{flex:1;height:1px;background:var(--line);}
+
+  .er-scenario{background:rgba(58,207,186,.06);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:var(--radius);padding:16px 20px;margin:10px 0 14px;font-size:1rem;color:var(--ink-soft);}
+  .er-scenario strong{color:var(--ink);}
+
+  footer{padding:50px 24px 80px;border-top:1px solid var(--line);}
+  footer .inner{max-width:var(--maxw);margin:0 auto;}
+  footer p{color:var(--ink-dim);font-size:1.25rem;max-width:100%;}
+</style>
+
+
+<style>
+  /* Hardcoded colors on purpose (no var(--...) lookups): some pages, like the
+     bright résumé deck, redefine --ink/--line/--bg-alt for their own theme,
+     and the sidebar must stay visually identical everywhere. */
+  .sidebar{
+    position:fixed; top:0; left:0; bottom:0; width:252px;
+    background:#1f2020; border-right:1px solid #3d3d3d;
+    overflow-y:auto; padding:26px 18px 30px; z-index:100000;
+    font-family:'Inter',system-ui,sans-serif;
+  }
+  .sidebar::-webkit-scrollbar{width:8px;}
+  .sidebar::-webkit-scrollbar-thumb{background:#3d3d3d; border-radius:4px;}
+  .sidebar .brand{
+    font-family:'Fraunces',serif; font-weight:700; color:#ece9e0;
+    font-size:1.15rem; display:block; margin:2px 6px 2px;
+  }
+  .sidebar .brand-sub{
+    font-family:'Spline Sans Mono',monospace; font-size:12px; color:#767c98;
+    letter-spacing:.04em; display:block; margin:0 6px 26px;
+  }
+  .sidebar nav{display:flex; flex-direction:column; gap:1px;}
+  .sidebar a{
+    display:block; padding:8px 10px; border-radius:4px; font-size:14.5px;
+    color:#a6acc4; text-decoration:none; line-height:1.35;
+  }
+  .sidebar a:hover{background:rgba(255,255,255,.07); color:#a9ecdf;}
+  .sidebar a.active{background:rgba(58,207,186,.16); color:#3acfba; font-weight:600;}
+  .sidebar .group-label{
+    font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.07em;
+    text-transform:uppercase; color:#767c98; margin:22px 0 6px; padding:0 10px;
+  }
+  .sidebar .group-label:first-of-type{margin-top:4px;}
+  .sidebar .ut-group{margin-bottom:1px;}
+  .sidebar .ut-group > a{font-weight:600;}
+  .sidebar .ut-children{
+    display:flex; flex-direction:column; padding-left:14px; margin:2px 0 6px 20px;
+    border-left:1px solid #3d3d3d;
+  }
+  .sidebar .ut-children a{font-size:13.5px; padding:6px 10px; font-weight:400;}
+  .sidebar a.pending{color:#767c98; cursor:default; opacity:.55;}
+  .sidebar a.pending:hover{background:none; color:#767c98;}
+  .theme-toggle{
+    display:flex; align-items:center; gap:8px; width:100%; margin-top:18px;
+    background:#292929; border:1px solid #3d3d3d; border-radius:6px;
+    color:#a6acc4; font-family:'Spline Sans Mono',monospace; font-size:13px;
+    padding:9px 12px; cursor:pointer; text-align:left;
+  }
+  .theme-toggle:hover{background:#333; color:#ece9e0;}
+
+  .sidebar{transition:transform .22s ease;}
+  .sidebar-toggle{
+    display:flex; position:fixed; top:12px; left:12px; z-index:100001;
+    width:42px; height:42px; border-radius:8px;
+    background:#292929; border:1px solid #3d3d3d;
+    color:#ece9e0; font-size:18px; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .sidebar-toggle:hover{background:#333;}
+  .sidebar-backdrop{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99999;}
+  body{margin-left:252px !important; transition:margin-left .22s ease;}
+
+  body.sidebar-collapsed{margin-left:0 !important;}
+  body.sidebar-collapsed .sidebar{
+    transform:translateX(-100%);
+    box-shadow:none;
+  }
+
+  @media(max-width:880px){
+    body{margin-left:0 !important;}
+    .sidebar{
+      transform:translateX(-100%);
+      box-shadow:0 0 40px rgba(0,0,0,.55);
+    }
+    body:not(.sidebar-collapsed) .sidebar{transform:translateX(0);}
+    body:not(.sidebar-collapsed) .sidebar-backdrop{display:block;}
+  }
+
+</style>
+
+<style>
+  html[data-theme="light"] .card .tag{color:var(--link);}
+  /* ---------- UT3: esquemas relacionales ---------- */
+  .schema-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;display:flex;flex-direction:column;gap:10px;justify-content:center;}
+  .schema-box .scap{font-family:'Spline Sans Mono',monospace;font-size:14px;color:var(--accent-text);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;}
+  .sl{font-family:'Spline Sans Mono',monospace;font-size:.95rem;color:var(--ink-soft);line-height:1.5;word-break:break-word;}
+  .sl b{color:var(--ink);font-weight:600;}
+  .sl u{text-decoration:underline;text-underline-offset:3px;color:var(--ink);}
+  .sl i.fk,.fk{font-style:italic;color:var(--accent-text);}
+  .sl .ak,.ak{text-decoration:underline dashed;text-underline-offset:3px;}
+  .sleg{margin-top:6px;font-size:.85rem;color:var(--ink-dim);font-family:'Inter',sans-serif;border-top:1px solid var(--line);padding-top:10px;}
+  .pair{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:28px;align-items:stretch;}
+  @media(max-width:900px){.pair{grid-template-columns:1fr;}}
+  .tables-row{display:flex;flex-wrap:wrap;gap:22px;margin-top:26px;align-items:flex-start;}
+  .reltab{flex:0 1 auto;min-width:0;}
+  .reltab .tname{font-family:'Spline Sans Mono',monospace;font-size:14px;color:var(--accent-text);letter-spacing:.04em;margin-bottom:6px;text-transform:uppercase;}
+  table.rel{margin-top:0;width:auto;font-size:.95rem;background:var(--panel);border:1px solid var(--line);}
+  table.rel thead th{font-size:14px;padding:8px 14px;border-bottom:2px solid var(--clay);color:var(--ink);background:rgba(58,207,186,.10);}
+  table.rel tbody td{padding:7px 14px;font-family:'Spline Sans Mono',monospace;font-size:.9rem;color:var(--ink-soft);border-bottom:1px solid var(--line);}
+  table.rel u{text-underline-offset:3px;}
+  .null{color:var(--ink-dim);font-style:italic;}
+  .tnote{font-size:.85rem;color:var(--ink-dim);margin-top:6px;max-width:34em;}
+  .bad{color:#e2877c;} .good{color:#6fbf8b;}
+  html[data-theme="light"] .bad{color:#b4402f;} html[data-theme="light"] .good{color:#1f7a45;}
+  td.bad,td.good{font-weight:600;}
+  .scroll-x{overflow-x:auto;}
+  .formula{font-family:'Spline Sans Mono',monospace;font-size:1.05rem;color:var(--ink);background:rgba(58,207,186,.07);border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px;margin:16px 0;display:block;overflow-x:auto;}
+  .tables-row[data-i18n]{display:none;}
+  #ut5-app[data-lang="es"] .tables-row[data-i18n="es"], #ut5-app[data-lang="en"] .tables-row[data-i18n="en"]{display:flex;}
+  pre.code{background:var(--bg-alt);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin:10px 0;overflow-x:auto;font-size:.95rem;line-height:1.5;}
+  pre.code code{background:none;padding:0;font-family:'Spline Sans Mono',monospace;color:var(--ink);}
+  html[data-theme="light"] details.answer .answer-body code{background:rgba(0,0,0,.06);}
+  .q-body table.rel, .q-body .reltab{max-width:100%;}
+  .answer-body .schema-box{background:var(--panel);}
+  .reltab{flex:0 1 auto;min-width:0;}
+  .reltab .tname{font-family:'Spline Sans Mono',monospace;font-size:14px;color:var(--accent-text);letter-spacing:.04em;margin-bottom:6px;text-transform:uppercase;}
+  table.rel{margin-top:0;width:auto;font-size:.95rem;background:var(--panel);border:1px solid var(--line);}
+  table.rel thead th{font-size:14px;padding:8px 14px;border-bottom:2px solid var(--clay);color:var(--ink);background:rgba(58,207,186,.10);}
+  table.rel tbody td{padding:7px 14px;font-family:'Spline Sans Mono',monospace;font-size:.9rem;color:var(--ink-soft);border-bottom:1px solid var(--line);}
+  table.rel u{text-underline-offset:3px;}
+  .null{color:var(--ink-dim);font-style:italic;}
+  .tnote{font-size:.85rem;color:var(--ink-dim);margin-top:6px;max-width:34em;}
+  pre.code{font-family:'Spline Sans Mono',monospace;font-size:.9rem;line-height:1.6;background:#15171c;color:#e9ecf7;border:1px solid #2b2f3a;border-radius:var(--radius,6px);padding:16px 20px;margin:14px 0;white-space:pre;overflow-x:auto;tab-size:4;}
+  pre.code .sk{color:#7cc4ff;font-weight:600;} pre.code .st{color:#c9a0ff;} pre.code .ss{color:#f2b872;}
+  pre.code .sn{color:#8fe3a2;} pre.code .sc{color:#7f8aa6;font-style:italic;}
+  .sqlcap{font-family:'Spline Sans Mono',monospace;font-size:.9rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-text);margin-top:14px;}
+  .sqlcap + pre.code{margin-top:6px;}
+  pre.code.err{border-left:4px solid #e2877c;} pre.code.ok{border-left:4px solid #6fbf8b;}
+  .grid-sql{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;}
+  .grid-sql > div{min-width:0;}
+  @media(max-width:900px){.grid-sql{grid-template-columns:1fr;}}
+  .errmsg{font-family:'Spline Sans Mono',monospace;font-size:.9rem;color:#e2877c;background:rgba(226,135,124,.08);border:1px solid rgba(226,135,124,.35);border-radius:var(--radius,6px);padding:8px 12px;margin:6px 0 14px;overflow-x:auto;white-space:pre;}
+  html[data-theme="light"] .errmsg{color:#b4402f;background:rgba(180,64,47,.07);}
+  .dtab{width:100%;border-collapse:collapse;margin:16px 0;font-size:.95rem;}
+  .dtab th{text-align:left;font-family:'Spline Sans Mono',monospace;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-text);border-bottom:2px solid var(--clay);padding:8px 12px;background:rgba(58,207,186,.08);}
+  .dtab td{padding:8px 12px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top;}
+  .dtab td:first-child{font-family:'Spline Sans Mono',monospace;color:var(--ink);white-space:nowrap;}
+  .ynp{font-weight:600;} .dtab td.yes{color:#6fbf8b;font-weight:600;} .dtab td.no{color:#e2877c;font-weight:600;}
+  html[data-theme="light"] .dtab td.yes{color:#1f7a45;} html[data-theme="light"] .dtab td.no{color:#b4402f;}
+  details.rev{margin:14px 0;border:1px solid var(--line);border-radius:var(--radius,6px);background:var(--panel);}
+  details.rev > summary{cursor:pointer;padding:12px 18px;font-family:'Spline Sans Mono',monospace;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-text);}
+  details.rev > div.revbody{padding:4px 20px 16px;color:var(--ink-soft);}
+  details.rev[open] > summary{border-bottom:1px solid var(--line);}
+  .kbd{font-family:'Spline Sans Mono',monospace;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:.85em;}
+
+  /* ---- UT5 Parte II ---- */
+  .part-divider{max-width:var(--maxw);margin:56px auto 8px;padding:28px 40px 22px;border-top:3px solid var(--teal);background:var(--panel);}
+  .part-divider .part-num{font-family:'Spline Sans Mono',monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);}
+  .part-divider h2{font-family:'Fraunces',serif;font-size:2rem;margin:.2em 0 .1em;}
+  .part-divider p{margin:0;color:var(--ink-soft);}
+  .practice{margin:26px 0;padding:18px 22px 8px;border-left:4px solid var(--teal);background:var(--panel);border-radius:0 var(--radius,8px) var(--radius,8px) 0;}
+  .practice .ptitle{font-family:'Spline Sans Mono',monospace;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:10px;}
+  .practice ol{padding-left:1.3em;margin:0;}
+  .practice ol>li{margin:0 0 16px;}
+  .practice ol>li>p{margin:0 0 8px;}
+  .practice .hint{margin:0 0 8px;font-size:.92rem;color:var(--ink-dim);font-style:italic;}
+
+  #ut5-app .q-body pre.code{margin:10px 0;} details.answer .answer-body pre.code code{background:none;color:inherit;}
+  .sqlbox{margin-top:10px;}
+  .answer-body p{margin:10px 0;}
+  .q-body .hint{margin:0;font-size:.92rem;color:var(--ink-dim);font-style:italic;}
+</style>
+</head>
+<body>
+<button class="sidebar-toggle" aria-label="Abrir menú">☰</button>
+<div class="sidebar-backdrop"></div>
+<aside class="sidebar">
+  <span class="brand"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; CFGS DAM </span>
+  <span class="brand">Bases de datos</span>
+  <span class="brand-sub"> 1º DAM bilingüe</span>
+  <nav>
+
+    <a href="../index.html">Portal</a>
+    <a href="../modulo.html">Módulo</a>
+
+    <span class="group-label">Unidades de trabajo</span>
+    <div class="ut-group"><a href="../ut1/teoria.html">UT1</a>
+      <div class="ut-children">
+        <a href="../ut1/teoria.html">📖 Teoría</a>
+        <a href="../ut1/actividades.html">📝 Actividades</a>
+        <a href="../ut1/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut2/teoria.html">UT2</a>
+      <div class="ut-children">
+        <a href="../ut2/teoria.html">📖 Teoría</a>
+        <a href="../ut2/actividades.html">📝 Actividades</a>
+        <a href="../ut2/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut3/teoria.html">UT3</a>
+      <div class="ut-children">
+        <a href="../ut3/teoria.html">📖 Teoría</a>
+        <a href="../ut3/actividades.html">📝 Actividades</a>
+        <a href="../ut3/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut4/teoria.html">UT4</a>
+      <div class="ut-children">
+        <a href="../ut4/teoria.html">📖 Teoría</a>
+        <a href="../ut4/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut5/teoria.html">UT5</a>
+      <div class="ut-children">
+        <a href="../ut5/teoria.html" class="active">📖 Teoría</a>
+        <a href="../ut5/resumen.html">🎛️ Resumen</a>
+      </div></div><a class="pending" title="Próximamente">UT6 · próximamente</a><a class="pending" title="Próximamente">UT7 · próximamente</a><a class="pending" title="Próximamente">UT8 · próximamente</a>
+  </nav>
+  <button type="button" class="theme-toggle" id="theme-toggle"><span id="theme-toggle-icon">☀️</span> <span id="theme-toggle-label">Modo claro</span></button>
+</aside>
+
+<div id="ut5-app" data-lang="es">
+<div class="langbar" role="group" aria-label="language selector">
+  <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
+  <button id="btn-en" onclick="setLang('en')">EN</button>
+</div>
+
+<nav class="toc">
+  <div class="inner">
+    <span class="brand">UT5 · <span data-i18n="es">Actividades</span><span data-i18n="en">Activities</span></span>
+    <a class="back" href="teoria.html">
+      <span data-i18n="es">← Volver al tema</span><span data-i18n="en">← Back to the unit</span>
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="kicker">
+      <span data-i18n="es">UT5 · Base de datos · 1º DAM — Marina Preciados Agapito — con soluciones</span>
+      <span data-i18n="en">Unit 5 · Databases · 1st year DAM — Marina Preciados Agapito — with solutions</span>
+    </span>
+    <h1>
+      <span data-i18n="es">Actividades: consultas (DML)</span>
+      <span data-i18n="en">Activities: queries (DML)</span>
+    </h1>
+    <p class="lede">
+      <span data-i18n="es">29 ejercicios sobre el caso Maratón: JOIN, composiciones externas, agregación, subconsultas, vistas, índices y retos que combinan varios temas. Cada solución, plegada, muestra la consulta y el resultado real obtenido en MySQL 8.0.</span>
+      <span data-i18n="en">29 exercises on the Marathon case: JOIN, outer joins, aggregation, subqueries, views, indexes and challenges that mix several topics. Each folded solution shows the query and the real result obtained on MySQL 8.0.</span>
+    </p>
+  </div>
+</header>
+
+<div class="instructions">
+  <div class="box">
+    <strong><span data-i18n="es">Cómo usar esta hoja: </span><span data-i18n="en">How to use this sheet: </span></strong>
+    <span data-i18n="es">carga la base de datos Maratón y resuelve cada ejercicio antes de abrir la solución. Estos ejercicios complementan los de la teoría. Las soluciones muestran una consulta válida: puede haber otras equivalentes. Para la sección de índices se usa la tabla <code>visualizacion</code> (script en <code>ut5/maraton_visualizacion.sql</code>).</span>
+    <span data-i18n="en">load the Marathon database and solve each exercise before opening the solution. These exercises complement those in the theory page. Solutions show one valid query: there can be equivalent ones. The indexes section uses the <code>viewing</code> table (script in <code>ut5/marathon_viewing.sql</code>).</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="section-title"><span class="n">01</span><h2><span data-i18n="es">Consultas sobre varias tablas (INNER JOIN)</span><span data-i18n="en">Querying several tables (INNER JOIN)</span></h2><div class="line"></div></div>
+
+<div class="q-block"><div class="q-head"><span class="q-num">1</span><div class="q-body"><span class="q-tag"><span data-i18n="es">INNER JOIN</span><span data-i18n="en">INNER JOIN</span></span><h3><span data-i18n="es">Series españolas.</span><span data-i18n="en">Spanish series.</span></h3><p><span data-i18n="es">Muestra el título de cada serie y el nombre de su productora, solo para productoras de España, por orden alfabético de título.</span><span data-i18n="en">Show the title of each series and the name of its studio, only for studios from Spain, in alphabetical order of title.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> s.titulo, p.nombre <span class="sk">AS</span> productora
+<span class="sk">FROM</span> serie s
+     <span class="sk">JOIN</span> productora p <span class="sk">ON</span> s.id_productora = p.id
+<span class="sk">WHERE</span> p.pais = <span class="ss">&#x27;ES&#x27;</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.titulo;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th><th>productora</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>Faro Films</td></tr><tr><td>Sótano 13</td><td>Faro Films</td></tr></tbody></table></div><div class="tnote">2 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> s.title, p.name <span class="sk">AS</span> studio
+<span class="sk">FROM</span> series s
+     <span class="sk">JOIN</span> studio p <span class="sk">ON</span> s.id_studio = p.id
+<span class="sk">WHERE</span> p.country = <span class="ss">&#x27;ES&#x27;</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.title;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th><th>studio</th></tr></thead><tbody><tr><td>Basement 13</td><td>Faro Films</td></tr><tr><td>Night at the Lighthouse</td><td>Faro Films</td></tr></tbody></table></div><div class="tnote">2 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">2</span><div class="q-body"><span class="q-tag"><span data-i18n="es">INNER JOIN</span><span data-i18n="en">INNER JOIN</span></span><h3><span data-i18n="es">Episodios largos.</span><span data-i18n="en">Long episodes.</span></h3><p><span data-i18n="es">Muestra, para los episodios de 50 minutos o más, el título del episodio, el de su serie y el año de estreno de la serie. Ordena por serie, temporada y número de episodio.</span><span data-i18n="en">Show, for the episodes of 50 minutes or more, the episode title, its series title and the series release year. Sort by series, season and episode number.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> e.titulo <span class="sk">AS</span> episodio, s.titulo <span class="sk">AS</span> serie, s.anio_estreno
+<span class="sk">FROM</span> episodio e
+     <span class="sk">JOIN</span> serie s <span class="sk">ON</span> e.id_serie = s.id
+<span class="sk">WHERE</span> e.duracion_min &gt;= <span class="sn">50</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.titulo, e.temporada, e.numero;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>episodio</th><th>serie</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Primer hilo</td><td>Hilo de plata</td><td>2025</td></tr><tr><td>Pleamar</td><td>La última marea</td><td>2022</td></tr><tr><td>Bajamar</td><td>La última marea</td><td>2022</td></tr><tr><td>La llegada</td><td>Noche en el faro</td><td>2024</td></tr><tr><td>El guardián</td><td>Noche en el faro</td><td>2024</td></tr><tr><td>Marea baja</td><td>Noche en el faro</td><td>2024</td></tr></tbody></table></div><div class="tnote">6 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> e.title <span class="sk">AS</span> episode, s.title <span class="sk">AS</span> series, s.release_year
+<span class="sk">FROM</span> episode e
+     <span class="sk">JOIN</span> series s <span class="sk">ON</span> e.id_series = s.id
+<span class="sk">WHERE</span> e.duration_min &gt;= <span class="sn">50</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.title, e.season, e.episode_number;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>episode</th><th>series</th><th>release_year</th></tr></thead><tbody><tr><td>The Arrival</td><td>Night at the Lighthouse</td><td>2024</td></tr><tr><td>The Keeper</td><td>Night at the Lighthouse</td><td>2024</td></tr><tr><td>Low Tide</td><td>Night at the Lighthouse</td><td>2024</td></tr><tr><td>First Thread</td><td>Silver Thread</td><td>2025</td></tr><tr><td>High Tide</td><td>The Last Tide</td><td>2022</td></tr><tr><td>Ebb Tide</td><td>The Last Tide</td><td>2022</td></tr></tbody></table></div><div class="tnote">6 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">3</span><div class="q-body"><span class="q-tag"><span data-i18n="es">3 TABLAS</span><span data-i18n="en">3 TABLES</span></span><h3><span data-i18n="es">Perfiles infantiles.</span><span data-i18n="en">Kids profiles.</span></h3><p><span data-i18n="es">Muestra el nombre de cada perfil infantil, el correo del usuario al que pertenece y el nombre de su plan.</span><span data-i18n="en">Show the name of each kids profile, the email of the member it belongs to and the name of their plan.</span></p><p class="hint"><span data-i18n="es">Pista: <code>infantil = 1</code>.</span><span data-i18n="en">Hint: <code>kids = 1</code>.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> pe.nombre <span class="sk">AS</span> perfil, u.email, pl.nombre <span class="sk">AS</span> plan
+<span class="sk">FROM</span> perfil pe
+     <span class="sk">JOIN</span> usuario u <span class="sk">ON</span> pe.id_usuario = u.id
+     <span class="sk">JOIN</span> plan pl <span class="sk">ON</span> u.id_plan = pl.id
+<span class="sk">WHERE</span> pe.infantil = <span class="sn">1</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> pe.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>perfil</th><th>email</th><th>plan</th></tr></thead><tbody><tr><td>Peques</td><td>ana.lopez@correo.test</td><td>Premium</td></tr><tr><td>Lucas</td><td>marta.silva@correo.test</td><td>Familiar</td></tr><tr><td>Julia</td><td>marta.silva@correo.test</td><td>Familiar</td></tr><tr><td>Kids</td><td>lucie.martin@correo.test</td><td>Premium</td></tr><tr><td>Peques</td><td>sara.vega@correo.test</td><td>Familiar</td></tr></tbody></table></div><div class="tnote">5 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> pe.name <span class="sk">AS</span> profile, u.email, pl.name <span class="sk">AS</span> plan
+<span class="sk">FROM</span> profile pe
+     <span class="sk">JOIN</span> member u <span class="sk">ON</span> pe.id_member = u.id
+     <span class="sk">JOIN</span> plan pl <span class="sk">ON</span> u.id_plan = pl.id
+<span class="sk">WHERE</span> pe.kids = <span class="sn">1</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> pe.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>profile</th><th>email</th><th>plan</th></tr></thead><tbody><tr><td>Kids</td><td>ana.lopez@correo.test</td><td>Premium</td></tr><tr><td>Lucas</td><td>marta.silva@correo.test</td><td>Family</td></tr><tr><td>Julia</td><td>marta.silva@correo.test</td><td>Family</td></tr><tr><td>Kids</td><td>lucie.martin@correo.test</td><td>Premium</td></tr><tr><td>Kids</td><td>sara.vega@correo.test</td><td>Family</td></tr></tbody></table></div><div class="tnote">5 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">4</span><div class="q-body"><span class="q-tag"><span data-i18n="es">4 TABLAS</span><span data-i18n="en">4 TABLES</span></span><h3><span data-i18n="es">Las mejores valoraciones.</span><span data-i18n="en">The best ratings.</span></h3><p><span data-i18n="es">Muestra el perfil, la serie, la productora de la serie y la puntuación de las valoraciones de 9 o más, de mayor a menor puntuación.</span><span data-i18n="en">Show the profile, the series, the series' studio and the score of the ratings of 9 or more, from highest to lowest score.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> pe.nombre <span class="sk">AS</span> perfil, s.titulo <span class="sk">AS</span> serie, p.nombre <span class="sk">AS</span> productora, v.puntuacion
+<span class="sk">FROM</span> valoracion v
+     <span class="sk">JOIN</span> perfil pe <span class="sk">ON</span> v.id_perfil = pe.id
+     <span class="sk">JOIN</span> serie s <span class="sk">ON</span> v.id_serie = s.id
+     <span class="sk">JOIN</span> productora p <span class="sk">ON</span> s.id_productora = p.id
+<span class="sk">WHERE</span> v.puntuacion &gt;= <span class="sn">9</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> v.puntuacion <span class="sk">DESC</span>, pe.nombre;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>perfil</th><th>serie</th><th>productora</th><th>puntuacion</th></tr></thead><tbody><tr><td>Marta</td><td>Noche en el faro</td><td>Faro Films</td><td>10</td></tr><tr><td>Ana</td><td>Noche en el faro</td><td>Faro Films</td><td>9</td></tr><tr><td>Lucie</td><td>La última marea</td><td>Atlántico Media</td><td>9</td></tr><tr><td>Marta</td><td>Cinco domingos</td><td>Domingo Studio</td><td>9</td></tr></tbody></table></div><div class="tnote">4 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> pe.name <span class="sk">AS</span> profile, s.title <span class="sk">AS</span> series, p.name <span class="sk">AS</span> studio, v.score
+<span class="sk">FROM</span> rating v
+     <span class="sk">JOIN</span> profile pe <span class="sk">ON</span> v.id_profile = pe.id
+     <span class="sk">JOIN</span> series s <span class="sk">ON</span> v.id_series = s.id
+     <span class="sk">JOIN</span> studio p <span class="sk">ON</span> s.id_studio = p.id
+<span class="sk">WHERE</span> v.score &gt;= <span class="sn">9</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> v.score <span class="sk">DESC</span>, pe.name;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>profile</th><th>series</th><th>studio</th><th>score</th></tr></thead><tbody><tr><td>Marta</td><td>Night at the Lighthouse</td><td>Faro Films</td><td>10</td></tr><tr><td>Ana</td><td>Night at the Lighthouse</td><td>Faro Films</td><td>9</td></tr><tr><td>Lucie</td><td>The Last Tide</td><td>Atlantic Media</td><td>9</td></tr><tr><td>Marta</td><td>Five Sundays</td><td>Sunday Studio</td><td>9</td></tr></tbody></table></div><div class="tnote">4 rows</div></div></div><div class="prose"><p><span data-i18n="es">Con <code>INNER JOIN</code> «Hilo de plata» no puede aparecer aunque tuviera una valoración de 9: no tiene productora. Si quisieras conservarla, la unión con <code>productora</code> sería un <code>LEFT JOIN</code>.</span><span data-i18n="en">With <code>INNER JOIN</code> “Silver Thread” could never show up even with a rating of 9: it has no studio. To keep it, the join with <code>studio</code> should be a <code>LEFT JOIN</code>.</span></p></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">5</span><div class="q-body"><span class="q-tag"><span data-i18n="es">SELF JOIN</span><span data-i18n="en">SELF JOIN</span></span><h3><span data-i18n="es">Compañeros de plan.</span><span data-i18n="en">Plan mates.</span></h3><p><span data-i18n="es">Muestra las parejas de usuarios (correos) que tienen el mismo plan, sin repetir parejas, junto con el id del plan.</span><span data-i18n="en">Show the pairs of members (emails) that are on the same plan, without repeating pairs, together with the plan id.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> a.email <span class="sk">AS</span> usuario_a, b.email <span class="sk">AS</span> usuario_b, a.id_plan
+<span class="sk">FROM</span> usuario a
+     <span class="sk">JOIN</span> usuario b <span class="sk">ON</span> a.id_plan = b.id_plan <span class="sk">AND</span> a.id &lt; b.id
+<span class="sk">ORDER</span> <span class="sk">BY</span> a.id_plan;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>usuario_a</th><th>usuario_b</th><th>id_plan</th></tr></thead><tbody><tr><td>john.smith@correo.test</td><td>pablo.gil@correo.test</td><td>1</td></tr><tr><td>carlos.ruiz@correo.test</td><td>david.mora@correo.test</td><td>2</td></tr><tr><td>ana.lopez@correo.test</td><td>lucie.martin@correo.test</td><td>3</td></tr><tr><td>marta.silva@correo.test</td><td>sara.vega@correo.test</td><td>4</td></tr></tbody></table></div><div class="tnote">4 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> a.email <span class="sk">AS</span> member_a, b.email <span class="sk">AS</span> member_b, a.id_plan
+<span class="sk">FROM</span> member a
+     <span class="sk">JOIN</span> member b <span class="sk">ON</span> a.id_plan = b.id_plan <span class="sk">AND</span> a.id &lt; b.id
+<span class="sk">ORDER</span> <span class="sk">BY</span> a.id_plan;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>member_a</th><th>member_b</th><th>id_plan</th></tr></thead><tbody><tr><td>john.smith@correo.test</td><td>pablo.gil@correo.test</td><td>1</td></tr><tr><td>carlos.ruiz@correo.test</td><td>david.mora@correo.test</td><td>2</td></tr><tr><td>ana.lopez@correo.test</td><td>lucie.martin@correo.test</td><td>3</td></tr><tr><td>marta.silva@correo.test</td><td>sara.vega@correo.test</td><td>4</td></tr></tbody></table></div><div class="tnote">4 rows</div></div></div></div></details></div>
+
+  <div class="section-title"><span class="n">02</span><h2><span data-i18n="es">Composiciones externas y UNION</span><span data-i18n="en">Outer joins and UNION</span></h2><div class="line"></div></div>
+
+<div class="q-block"><div class="q-head"><span class="q-num">6</span><div class="q-body"><span class="q-tag"><span data-i18n="es">LEFT JOIN</span><span data-i18n="en">LEFT JOIN</span></span><h3><span data-i18n="es">Perfiles infantiles, si los hay.</span><span data-i18n="en">Kids profiles, if any.</span></h3><p><span data-i18n="es">Muestra todos los usuarios con el nombre de su perfil infantil. Los usuarios sin perfil infantil deben aparecer con <code>NULL</code>.</span><span data-i18n="en">Show all members with the name of their kids profile. Members without a kids profile must appear with <code>NULL</code>.</span></p><p class="hint"><span data-i18n="es">Pista: el filtro <code>infantil = 1</code> va en el <code>ON</code>.</span><span data-i18n="en">Hint: the <code>kids = 1</code> filter goes in the <code>ON</code>.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> u.email, pe.nombre <span class="sk">AS</span> perfil
+<span class="sk">FROM</span> usuario u
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> perfil pe <span class="sk">ON</span> pe.id_usuario = u.id <span class="sk">AND</span> pe.infantil = <span class="sn">1</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> u.id, pe.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>email</th><th>perfil</th></tr></thead><tbody><tr><td>ana.lopez@correo.test</td><td>Peques</td></tr><tr><td>carlos.ruiz@correo.test</td><td><span class="null">NULL</span></td></tr><tr><td>marta.silva@correo.test</td><td>Lucas</td></tr><tr><td>marta.silva@correo.test</td><td>Julia</td></tr><tr><td>john.smith@correo.test</td><td><span class="null">NULL</span></td></tr><tr><td>lucie.martin@correo.test</td><td>Kids</td></tr><tr><td>pablo.gil@correo.test</td><td><span class="null">NULL</span></td></tr><tr><td>sara.vega@correo.test</td><td>Peques</td></tr><tr><td>david.mora@correo.test</td><td><span class="null">NULL</span></td></tr></tbody></table></div><div class="tnote">9 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> u.email, pe.name <span class="sk">AS</span> profile
+<span class="sk">FROM</span> member u
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> profile pe <span class="sk">ON</span> pe.id_member = u.id <span class="sk">AND</span> pe.kids = <span class="sn">1</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> u.id, pe.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>email</th><th>profile</th></tr></thead><tbody><tr><td>ana.lopez@correo.test</td><td>Kids</td></tr><tr><td>carlos.ruiz@correo.test</td><td><span class="null">NULL</span></td></tr><tr><td>marta.silva@correo.test</td><td>Lucas</td></tr><tr><td>marta.silva@correo.test</td><td>Julia</td></tr><tr><td>john.smith@correo.test</td><td><span class="null">NULL</span></td></tr><tr><td>lucie.martin@correo.test</td><td>Kids</td></tr><tr><td>pablo.gil@correo.test</td><td><span class="null">NULL</span></td></tr><tr><td>sara.vega@correo.test</td><td>Kids</td></tr><tr><td>david.mora@correo.test</td><td><span class="null">NULL</span></td></tr></tbody></table></div><div class="tnote">9 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">7</span><div class="q-body"><span class="q-tag"><span data-i18n="es">LEFT JOIN</span><span data-i18n="en">LEFT JOIN</span></span><h3><span data-i18n="es">Series sin productora.</span><span data-i18n="en">Series without a studio.</span></h3><p><span data-i18n="es">Muestra todas las series con el nombre de su productora; si no tiene, que ponga «Sin productora».</span><span data-i18n="en">Show all series with the name of their studio; if it has none, show “No studio”.</span></p><p class="hint"><span data-i18n="es">Pista: <code>IFNULL(valor, sustituto)</code>.</span><span data-i18n="en">Hint: <code>IFNULL(value, replacement)</code>.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> s.titulo, <span class="st">IFNULL</span>(p.nombre, <span class="ss">&#x27;Sin productora&#x27;</span>) <span class="sk">AS</span> productora
+<span class="sk">FROM</span> serie s
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> productora p <span class="sk">ON</span> s.id_productora = p.id
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.titulo;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th><th>productora</th></tr></thead><tbody><tr><td>Algoritmo rojo</td><td>Nube Roja</td></tr><tr><td>Cinco domingos</td><td>Domingo Studio</td></tr><tr><td>Hilo de plata</td><td>Sin productora</td></tr><tr><td>La última marea</td><td>Atlántico Media</td></tr><tr><td>Noche en el faro</td><td>Faro Films</td></tr><tr><td>Sótano 13</td><td>Faro Films</td></tr><tr><td>Vecinos imposibles</td><td>Domingo Studio</td></tr></tbody></table></div><div class="tnote">7 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> s.title, <span class="st">IFNULL</span>(p.name, <span class="ss">&#x27;No studio&#x27;</span>) <span class="sk">AS</span> studio
+<span class="sk">FROM</span> series s
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> studio p <span class="sk">ON</span> s.id_studio = p.id
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.title;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th><th>studio</th></tr></thead><tbody><tr><td>Basement 13</td><td>Faro Films</td></tr><tr><td>Five Sundays</td><td>Sunday Studio</td></tr><tr><td>Impossible Neighbours</td><td>Sunday Studio</td></tr><tr><td>Night at the Lighthouse</td><td>Faro Films</td></tr><tr><td>Red Algorithm</td><td>Nube Roja</td></tr><tr><td>Silver Thread</td><td>No studio</td></tr><tr><td>The Last Tide</td><td>Atlantic Media</td></tr></tbody></table></div><div class="tnote">7 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">8</span><div class="q-body"><span class="q-tag"><span data-i18n="es">ANTI-JOIN</span><span data-i18n="en">ANTI-JOIN</span></span><h3><span data-i18n="es">Series sin ningún episodio largo.</span><span data-i18n="en">Series with no long episode.</span></h3><p><span data-i18n="es">Muestra las series que <strong>no tienen ningún episodio de más de 55 minutos</strong> usando <code>LEFT JOIN</code> + <code>IS NULL</code>.</span><span data-i18n="en">Show the series that <strong>have no episode longer than 55 minutes</strong> using <code>LEFT JOIN</code> + <code>IS NULL</code>.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> s.titulo
+<span class="sk">FROM</span> serie s
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> episodio e <span class="sk">ON</span> e.id_serie = s.id <span class="sk">AND</span> e.duracion_min &gt; <span class="sn">55</span>
+<span class="sk">WHERE</span> e.id <span class="sk">IS</span> <span class="sk">NULL</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.titulo;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th></tr></thead><tbody><tr><td>Algoritmo rojo</td></tr><tr><td>Cinco domingos</td></tr><tr><td>Hilo de plata</td></tr><tr><td>Noche en el faro</td></tr><tr><td>Sótano 13</td></tr><tr><td>Vecinos imposibles</td></tr></tbody></table></div><div class="tnote">6 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> s.title
+<span class="sk">FROM</span> series s
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> episode e <span class="sk">ON</span> e.id_series = s.id <span class="sk">AND</span> e.duration_min &gt; <span class="sn">55</span>
+<span class="sk">WHERE</span> e.id <span class="sk">IS</span> <span class="sk">NULL</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> s.title;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th></tr></thead><tbody><tr><td>Basement 13</td></tr><tr><td>Five Sundays</td></tr><tr><td>Impossible Neighbours</td></tr><tr><td>Night at the Lighthouse</td></tr><tr><td>Red Algorithm</td></tr><tr><td>Silver Thread</td></tr></tbody></table></div><div class="tnote">6 rows</div></div></div><div class="prose"><p><span data-i18n="es">La condición de duración va en el <code>ON</code>; en el <code>WHERE</code> se comprueba la clave primaria de la derecha.</span><span data-i18n="en">The duration condition goes in the <code>ON</code>; the right-hand primary key is checked in the <code>WHERE</code>.</span></p></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">9</span><div class="q-body"><span class="q-tag"><span data-i18n="es">UNION</span><span data-i18n="en">UNION</span></span><h3><span data-i18n="es">Planes y productoras en una sola lista.</span><span data-i18n="en">Plans and studios in one list.</span></h3><p><span data-i18n="es">Muestra en una sola columna los nombres de todos los planes y de todas las productoras, con otra columna <code>tipo</code> que diga de cuál se trata. Ordena por tipo y nombre.</span><span data-i18n="en">Show in a single column the names of all plans and all studios, with another <code>kind</code> column saying which it is. Sort by kind and name.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> nombre, <span class="ss">&#x27;plan&#x27;</span> <span class="sk">AS</span> tipo <span class="sk">FROM</span> plan
+<span class="sk">UNION</span> <span class="sk">ALL</span>
+<span class="sk">SELECT</span> nombre, <span class="ss">&#x27;productora&#x27;</span> <span class="sk">FROM</span> productora
+<span class="sk">ORDER</span> <span class="sk">BY</span> tipo, nombre;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>nombre</th><th>tipo</th></tr></thead><tbody><tr><td>Básico</td><td>plan</td></tr><tr><td>Familiar</td><td>plan</td></tr><tr><td>Gratuito</td><td>plan</td></tr><tr><td>Premium</td><td>plan</td></tr><tr><td>Atlántico Media</td><td>productora</td></tr><tr><td>Cine del Sur</td><td>productora</td></tr><tr><td>Domingo Studio</td><td>productora</td></tr><tr><td>Faro Films</td><td>productora</td></tr><tr><td>Nube Roja</td><td>productora</td></tr></tbody></table></div><div class="tnote">9 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> name, <span class="ss">&#x27;plan&#x27;</span> <span class="sk">AS</span> kind <span class="sk">FROM</span> plan
+<span class="sk">UNION</span> <span class="sk">ALL</span>
+<span class="sk">SELECT</span> name, <span class="ss">&#x27;studio&#x27;</span> <span class="sk">FROM</span> studio
+<span class="sk">ORDER</span> <span class="sk">BY</span> kind, name;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>name</th><th>kind</th></tr></thead><tbody><tr><td>Basic</td><td>plan</td></tr><tr><td>Family</td><td>plan</td></tr><tr><td>Free</td><td>plan</td></tr><tr><td>Premium</td><td>plan</td></tr><tr><td>Atlantic Media</td><td>studio</td></tr><tr><td>Faro Films</td><td>studio</td></tr><tr><td>Nube Roja</td><td>studio</td></tr><tr><td>Southern Cinema</td><td>studio</td></tr><tr><td>Sunday Studio</td><td>studio</td></tr></tbody></table></div><div class="tnote">9 rows</div></div></div></div></details></div>
+
+  <div class="section-title"><span class="n">03</span><h2><span data-i18n="es">Agregación, GROUP BY y HAVING</span><span data-i18n="en">Aggregation, GROUP BY and HAVING</span></h2><div class="line"></div></div>
+
+<div class="q-block"><div class="q-head"><span class="q-num">10</span><div class="q-body"><span class="q-tag"><span data-i18n="es">GROUP BY</span><span data-i18n="en">GROUP BY</span></span><h3><span data-i18n="es">Usuarios por idioma.</span><span data-i18n="en">Members per language.</span></h3><p><span data-i18n="es">Muestra cuántos usuarios hay de cada idioma, del idioma más frecuente al menos frecuente.</span><span data-i18n="en">Show how many members there are per language, from the most to the least frequent.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> idioma, <span class="st">COUNT</span>(*) <span class="sk">AS</span> usuarios
+<span class="sk">FROM</span> usuario
+<span class="sk">GROUP</span> <span class="sk">BY</span> idioma
+<span class="sk">ORDER</span> <span class="sk">BY</span> usuarios <span class="sk">DESC</span>, idioma;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>idioma</th><th>usuarios</th></tr></thead><tbody><tr><td>es</td><td>5</td></tr><tr><td>en</td><td>1</td></tr><tr><td>fr</td><td>1</td></tr><tr><td>pt</td><td>1</td></tr></tbody></table></div><div class="tnote">4 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> language, <span class="st">COUNT</span>(*) <span class="sk">AS</span> members
+<span class="sk">FROM</span> member
+<span class="sk">GROUP</span> <span class="sk">BY</span> language
+<span class="sk">ORDER</span> <span class="sk">BY</span> members <span class="sk">DESC</span>, language;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>language</th><th>members</th></tr></thead><tbody><tr><td>es</td><td>5</td></tr><tr><td>en</td><td>1</td></tr><tr><td>fr</td><td>1</td></tr><tr><td>pt</td><td>1</td></tr></tbody></table></div><div class="tnote">4 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">11</span><div class="q-body"><span class="q-tag"><span data-i18n="es">JOIN + GROUP BY</span><span data-i18n="en">JOIN + GROUP BY</span></span><h3><span data-i18n="es">La nota de cada perfil.</span><span data-i18n="en">Each profile's score.</span></h3><p><span data-i18n="es">Muestra, para cada perfil que haya valorado alguna serie, su nombre, el número de valoraciones y la puntuación media (un decimal), de mejor a peor media.</span><span data-i18n="en">Show, for each profile that has rated some series, its name, number of ratings and average score (one decimal), from best to worst average.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> pe.nombre <span class="sk">AS</span> perfil, <span class="st">COUNT</span>(*) <span class="sk">AS</span> valoraciones, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.puntuacion), <span class="sn">1</span>) <span class="sk">AS</span> media
+<span class="sk">FROM</span> valoracion v
+     <span class="sk">JOIN</span> perfil pe <span class="sk">ON</span> v.id_perfil = pe.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> pe.id, pe.nombre
+<span class="sk">ORDER</span> <span class="sk">BY</span> media <span class="sk">DESC</span>, pe.nombre;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>perfil</th><th>valoraciones</th><th>media</th></tr></thead><tbody><tr><td>Marta</td><td>2</td><td>9.5</td></tr><tr><td>Ana</td><td>2</td><td>8.5</td></tr><tr><td>Sara</td><td>2</td><td>8.5</td></tr><tr><td>Lucas</td><td>1</td><td>8.0</td></tr><tr><td>Lucie</td><td>2</td><td>8.0</td></tr><tr><td>Carlos</td><td>2</td><td>7.0</td></tr><tr><td>Pablo</td><td>1</td><td>7.0</td></tr><tr><td>Peques</td><td>1</td><td>7.0</td></tr><tr><td>David</td><td>1</td><td>6.0</td></tr><tr><td>John</td><td>1</td><td>5.0</td></tr></tbody></table></div><div class="tnote">10 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> pe.name <span class="sk">AS</span> profile, <span class="st">COUNT</span>(*) <span class="sk">AS</span> ratings, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.score), <span class="sn">1</span>) <span class="sk">AS</span> average
+<span class="sk">FROM</span> rating v
+     <span class="sk">JOIN</span> profile pe <span class="sk">ON</span> v.id_profile = pe.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> pe.id, pe.name
+<span class="sk">ORDER</span> <span class="sk">BY</span> average <span class="sk">DESC</span>, pe.name;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>profile</th><th>ratings</th><th>average</th></tr></thead><tbody><tr><td>Marta</td><td>2</td><td>9.5</td></tr><tr><td>Ana</td><td>2</td><td>8.5</td></tr><tr><td>Sara</td><td>2</td><td>8.5</td></tr><tr><td>Lucas</td><td>1</td><td>8.0</td></tr><tr><td>Lucie</td><td>2</td><td>8.0</td></tr><tr><td>Carlos</td><td>2</td><td>7.0</td></tr><tr><td>Kids</td><td>1</td><td>7.0</td></tr><tr><td>Pablo</td><td>1</td><td>7.0</td></tr><tr><td>David</td><td>1</td><td>6.0</td></tr><tr><td>John</td><td>1</td><td>5.0</td></tr></tbody></table></div><div class="tnote">10 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">12</span><div class="q-body"><span class="q-tag"><span data-i18n="es">HAVING</span><span data-i18n="en">HAVING</span></span><h3><span data-i18n="es">Series de más de 100 minutos.</span><span data-i18n="en">Series over 100 minutes.</span></h3><p><span data-i18n="es">Muestra las series cuya duración total sea de más de 100 minutos, con esa duración, de más a menos.</span><span data-i18n="en">Show the series whose total duration is over 100 minutes, with that duration, from most to least.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> s.titulo, <span class="st">SUM</span>(e.duracion_min) <span class="sk">AS</span> minutos_totales
+<span class="sk">FROM</span> serie s
+     <span class="sk">JOIN</span> episodio e <span class="sk">ON</span> e.id_serie = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.titulo
+<span class="sk">HAVING</span> <span class="st">SUM</span>(e.duracion_min) &gt; <span class="sn">100</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> minutos_totales <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th><th>minutos_totales</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>205</td></tr><tr><td>La última marea</td><td>119</td></tr></tbody></table></div><div class="tnote">2 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> s.title, <span class="st">SUM</span>(e.duration_min) <span class="sk">AS</span> total_minutes
+<span class="sk">FROM</span> series s
+     <span class="sk">JOIN</span> episode e <span class="sk">ON</span> e.id_series = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.title
+<span class="sk">HAVING</span> <span class="st">SUM</span>(e.duration_min) &gt; <span class="sn">100</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> total_minutes <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th><th>total_minutes</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>205</td></tr><tr><td>The Last Tide</td><td>119</td></tr></tbody></table></div><div class="tnote">2 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">13</span><div class="q-body"><span class="q-tag"><span data-i18n="es">LEFT JOIN + GROUP BY</span><span data-i18n="en">LEFT JOIN + GROUP BY</span></span><h3><span data-i18n="es">Antigüedad de las productoras.</span><span data-i18n="en">Studio seniority.</span></h3><p><span data-i18n="es">Muestra, para cada productora (también las que no tienen series), el número de series y el año de estreno de su serie más antigua.</span><span data-i18n="en">Show, for each studio (including those with no series), the number of series and the release year of its oldest series.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> p.nombre <span class="sk">AS</span> productora, <span class="st">COUNT</span>(s.id) <span class="sk">AS</span> series, <span class="st">MIN</span>(s.anio_estreno) <span class="sk">AS</span> primer_anio
+<span class="sk">FROM</span> productora p
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> serie s <span class="sk">ON</span> s.id_productora = p.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> p.id, p.nombre
+<span class="sk">ORDER</span> <span class="sk">BY</span> p.nombre;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>productora</th><th>series</th><th>primer_anio</th></tr></thead><tbody><tr><td>Atlántico Media</td><td>1</td><td>2022</td></tr><tr><td>Cine del Sur</td><td>0</td><td><span class="null">NULL</span></td></tr><tr><td>Domingo Studio</td><td>2</td><td>2021</td></tr><tr><td>Faro Films</td><td>2</td><td>2024</td></tr><tr><td>Nube Roja</td><td>1</td><td>2025</td></tr></tbody></table></div><div class="tnote">5 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> p.name <span class="sk">AS</span> studio, <span class="st">COUNT</span>(s.id) <span class="sk">AS</span> series, <span class="st">MIN</span>(s.release_year) <span class="sk">AS</span> first_year
+<span class="sk">FROM</span> studio p
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> series s <span class="sk">ON</span> s.id_studio = p.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> p.id, p.name
+<span class="sk">ORDER</span> <span class="sk">BY</span> p.name;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>studio</th><th>series</th><th>first_year</th></tr></thead><tbody><tr><td>Atlantic Media</td><td>1</td><td>2022</td></tr><tr><td>Faro Films</td><td>2</td><td>2024</td></tr><tr><td>Nube Roja</td><td>1</td><td>2025</td></tr><tr><td>Southern Cinema</td><td>0</td><td><span class="null">NULL</span></td></tr><tr><td>Sunday Studio</td><td>2</td><td>2021</td></tr></tbody></table></div><div class="tnote">5 rows</div></div></div><div class="prose"><p><span data-i18n="es"><code>COUNT(s.id)</code> da 0 para «Cine del Sur» y <code>MIN</code> da <code>NULL</code>: las funciones de agregación ignoran los nulos.</span><span data-i18n="en"><code>COUNT(s.id)</code> gives 0 for “Southern Cinema” and <code>MIN</code> gives <code>NULL</code>: aggregate functions ignore nulls.</span></p></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">14</span><div class="q-body"><span class="q-tag"><span data-i18n="es">HAVING</span><span data-i18n="en">HAVING</span></span><h3><span data-i18n="es">Géneros con varias series.</span><span data-i18n="en">Genres with several series.</span></h3><p><span data-i18n="es">Muestra los géneros con al menos 2 series y cuántas tienen.</span><span data-i18n="en">Show the genres with at least 2 series and how many each has.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> genero, <span class="st">COUNT</span>(*) <span class="sk">AS</span> series
+<span class="sk">FROM</span> serie
+<span class="sk">GROUP</span> <span class="sk">BY</span> genero
+<span class="sk">HAVING</span> <span class="st">COUNT</span>(*) &gt;= <span class="sn">2</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> series <span class="sk">DESC</span>, genero;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>genero</th><th>series</th></tr></thead><tbody><tr><td>drama</td><td>3</td></tr><tr><td>comedia</td><td>2</td></tr><tr><td>terror</td><td>2</td></tr></tbody></table></div><div class="tnote">3 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> genre, <span class="st">COUNT</span>(*) <span class="sk">AS</span> series
+<span class="sk">FROM</span> series
+<span class="sk">GROUP</span> <span class="sk">BY</span> genre
+<span class="sk">HAVING</span> <span class="st">COUNT</span>(*) &gt;= <span class="sn">2</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> series <span class="sk">DESC</span>, genre;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>genre</th><th>series</th></tr></thead><tbody><tr><td>drama</td><td>3</td></tr><tr><td>comedy</td><td>2</td></tr><tr><td>horror</td><td>2</td></tr></tbody></table></div><div class="tnote">3 rows</div></div></div></div></details></div>
+
+  <div class="section-title"><span class="n">04</span><h2><span data-i18n="es">Subconsultas</span><span data-i18n="en">Subqueries</span></h2><div class="line"></div></div>
+
+<div class="q-block"><div class="q-head"><span class="q-num">15</span><div class="q-body"><span class="q-tag"><span data-i18n="es">SUBCONSULTA ESCALAR</span><span data-i18n="en">SCALAR SUBQUERY</span></span><h3><span data-i18n="es">Más modernas que «Cinco domingos».</span><span data-i18n="en">Newer than “Five Sundays”.</span></h3><p><span data-i18n="es">Muestra las series estrenadas después del año de estreno de «Cinco domingos», sin escribir ese año a mano.</span><span data-i18n="en">Show the series released after the release year of “Five Sundays”, without typing that year by hand.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> titulo, anio_estreno
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> anio_estreno &gt; (<span class="sk">SELECT</span> anio_estreno <span class="sk">FROM</span> serie <span class="sk">WHERE</span> titulo = <span class="ss">&#x27;Cinco domingos&#x27;</span>)
+<span class="sk">ORDER</span> <span class="sk">BY</span> anio_estreno, titulo;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>2024</td></tr><tr><td>Sótano 13</td><td>2024</td></tr><tr><td>Algoritmo rojo</td><td>2025</td></tr><tr><td>Hilo de plata</td><td>2025</td></tr></tbody></table></div><div class="tnote">4 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> title, release_year
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> release_year &gt; (<span class="sk">SELECT</span> release_year <span class="sk">FROM</span> series <span class="sk">WHERE</span> title = <span class="ss">&#x27;Five Sundays&#x27;</span>)
+<span class="sk">ORDER</span> <span class="sk">BY</span> release_year, title;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th><th>release_year</th></tr></thead><tbody><tr><td>Basement 13</td><td>2024</td></tr><tr><td>Night at the Lighthouse</td><td>2024</td></tr><tr><td>Red Algorithm</td><td>2025</td></tr><tr><td>Silver Thread</td><td>2025</td></tr></tbody></table></div><div class="tnote">4 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">16</span><div class="q-body"><span class="q-tag"><span data-i18n="es">IN</span><span data-i18n="en">IN</span></span><h3><span data-i18n="es">Series con un 10.</span><span data-i18n="en">Series with a 10.</span></h3><p><span data-i18n="es">Muestra los títulos de las series que han recibido al menos una puntuación de 10, con <code>IN</code>.</span><span data-i18n="en">Show the titles of the series that have received at least one score of 10, with <code>IN</code>.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> titulo
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> id <span class="sk">IN</span> (<span class="sk">SELECT</span> id_serie <span class="sk">FROM</span> valoracion <span class="sk">WHERE</span> puntuacion = <span class="sn">10</span>)
+<span class="sk">ORDER</span> <span class="sk">BY</span> titulo;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th></tr></thead><tbody><tr><td>Noche en el faro</td></tr></tbody></table></div><div class="tnote">1 fila</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> title
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> id <span class="sk">IN</span> (<span class="sk">SELECT</span> id_series <span class="sk">FROM</span> rating <span class="sk">WHERE</span> score = <span class="sn">10</span>)
+<span class="sk">ORDER</span> <span class="sk">BY</span> title;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td></tr></tbody></table></div><div class="tnote">1 row</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">17</span><div class="q-body"><span class="q-tag"><span data-i18n="es">NOT EXISTS</span><span data-i18n="en">NOT EXISTS</span></span><h3><span data-i18n="es">Familias sin niños.</span><span data-i18n="en">Households without kids.</span></h3><p><span data-i18n="es">Muestra el correo de los usuarios que <strong>no tienen ningún perfil infantil</strong>, con <code>NOT EXISTS</code>.</span><span data-i18n="en">Show the email of the members that <strong>have no kids profile</strong>, with <code>NOT EXISTS</code>.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> u.email
+<span class="sk">FROM</span> usuario u
+<span class="sk">WHERE</span> <span class="sk">NOT</span> EXISTS (<span class="sk">SELECT</span> <span class="sn">1</span>
+                  <span class="sk">FROM</span> perfil pe
+                  <span class="sk">WHERE</span> pe.id_usuario = u.id <span class="sk">AND</span> pe.infantil = <span class="sn">1</span>)
+<span class="sk">ORDER</span> <span class="sk">BY</span> u.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>email</th></tr></thead><tbody><tr><td>carlos.ruiz@correo.test</td></tr><tr><td>john.smith@correo.test</td></tr><tr><td>pablo.gil@correo.test</td></tr><tr><td>david.mora@correo.test</td></tr></tbody></table></div><div class="tnote">4 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> u.email
+<span class="sk">FROM</span> member u
+<span class="sk">WHERE</span> <span class="sk">NOT</span> EXISTS (<span class="sk">SELECT</span> <span class="sn">1</span>
+                  <span class="sk">FROM</span> profile pe
+                  <span class="sk">WHERE</span> pe.id_member = u.id <span class="sk">AND</span> pe.kids = <span class="sn">1</span>)
+<span class="sk">ORDER</span> <span class="sk">BY</span> u.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>email</th></tr></thead><tbody><tr><td>carlos.ruiz@correo.test</td></tr><tr><td>john.smith@correo.test</td></tr><tr><td>pablo.gil@correo.test</td></tr><tr><td>david.mora@correo.test</td></tr></tbody></table></div><div class="tnote">4 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">18</span><div class="q-body"><span class="q-tag"><span data-i18n="es">SUBCONSULTA EN HAVING</span><span data-i18n="en">SUBQUERY IN HAVING</span></span><h3><span data-i18n="es">Por encima de la media global.</span><span data-i18n="en">Above the overall average.</span></h3><p><span data-i18n="es">Muestra los perfiles cuya puntuación media supera la puntuación media de <strong>todas</strong> las valoraciones.</span><span data-i18n="en">Show the profiles whose average score is above the average of <strong>all</strong> ratings.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> pe.nombre <span class="sk">AS</span> perfil, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.puntuacion), <span class="sn">1</span>) <span class="sk">AS</span> media
+<span class="sk">FROM</span> valoracion v
+     <span class="sk">JOIN</span> perfil pe <span class="sk">ON</span> v.id_perfil = pe.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> pe.id, pe.nombre
+<span class="sk">HAVING</span> <span class="st">AVG</span>(v.puntuacion) &gt; (<span class="sk">SELECT</span> <span class="st">AVG</span>(puntuacion) <span class="sk">FROM</span> valoracion)
+<span class="sk">ORDER</span> <span class="sk">BY</span> media <span class="sk">DESC</span>, pe.nombre;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>perfil</th><th>media</th></tr></thead><tbody><tr><td>Marta</td><td>9.5</td></tr><tr><td>Ana</td><td>8.5</td></tr><tr><td>Sara</td><td>8.5</td></tr><tr><td>Lucas</td><td>8.0</td></tr><tr><td>Lucie</td><td>8.0</td></tr></tbody></table></div><div class="tnote">5 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> pe.name <span class="sk">AS</span> profile, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.score), <span class="sn">1</span>) <span class="sk">AS</span> average
+<span class="sk">FROM</span> rating v
+     <span class="sk">JOIN</span> profile pe <span class="sk">ON</span> v.id_profile = pe.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> pe.id, pe.name
+<span class="sk">HAVING</span> <span class="st">AVG</span>(v.score) &gt; (<span class="sk">SELECT</span> <span class="st">AVG</span>(score) <span class="sk">FROM</span> rating)
+<span class="sk">ORDER</span> <span class="sk">BY</span> average <span class="sk">DESC</span>, pe.name;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>profile</th><th>average</th></tr></thead><tbody><tr><td>Marta</td><td>9.5</td></tr><tr><td>Ana</td><td>8.5</td></tr><tr><td>Sara</td><td>8.5</td></tr><tr><td>Lucas</td><td>8.0</td></tr><tr><td>Lucie</td><td>8.0</td></tr></tbody></table></div><div class="tnote">5 rows</div></div></div></div></details></div>
+
+  <div class="section-title"><span class="n">05</span><h2><span data-i18n="es">Vistas</span><span data-i18n="en">Views</span></h2><div class="line"></div></div>
+
+<div class="q-block"><div class="q-head"><span class="q-num">19</span><div class="q-body"><span class="q-tag"><span data-i18n="es">VISTA</span><span data-i18n="en">VIEW</span></span><h3><span data-i18n="es">Resumen de cada serie.</span><span data-i18n="en">Summary of each series.</span></h3><p><span data-i18n="es">Crea la vista <code>v_resumen_serie</code> con el id, título y género de cada serie, el número de episodios y la suma de sus minutos (0 si no tiene). Después, usándola, muestra las series de drama de más a menos minutos.</span><span data-i18n="en">Create the view <code>v_series_summary</code> with the id, title and genre of each series, the number of episodes and the sum of their minutes (0 if none). Then, using it, show the drama series from most to least minutes.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql">CREATE <span class="sk">OR</span> REPLACE VIEW v_resumen_serie <span class="sk">AS</span>
+<span class="sk">SELECT</span> s.id, s.titulo, s.genero, <span class="st">COUNT</span>(e.id) <span class="sk">AS</span> episodios, <span class="st">IFNULL</span>(<span class="st">SUM</span>(e.duracion_min), <span class="sn">0</span>) <span class="sk">AS</span> minutos_totales
+<span class="sk">FROM</span> serie s
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> episodio e <span class="sk">ON</span> e.id_serie = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.titulo, s.genero;</pre><pre class="code sql"><span class="sk">SELECT</span> titulo, episodios, minutos_totales
+<span class="sk">FROM</span> v_resumen_serie
+<span class="sk">WHERE</span> genero = <span class="ss">&#x27;drama&#x27;</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> minutos_totales <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th><th>episodios</th><th>minutos_totales</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>4</td><td>205</td></tr><tr><td>La última marea</td><td>2</td><td>119</td></tr><tr><td>Hilo de plata</td><td>1</td><td>51</td></tr></tbody></table></div><div class="tnote">3 filas</div></div></div><div data-i18n="en"><pre class="code sql">CREATE <span class="sk">OR</span> REPLACE VIEW v_series_summary <span class="sk">AS</span>
+<span class="sk">SELECT</span> s.id, s.title, s.genre, <span class="st">COUNT</span>(e.id) <span class="sk">AS</span> episodes, <span class="st">IFNULL</span>(<span class="st">SUM</span>(e.duration_min), <span class="sn">0</span>) <span class="sk">AS</span> total_minutes
+<span class="sk">FROM</span> series s
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> episode e <span class="sk">ON</span> e.id_series = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.title, s.genre;</pre><pre class="code sql"><span class="sk">SELECT</span> title, episodes, total_minutes
+<span class="sk">FROM</span> v_series_summary
+<span class="sk">WHERE</span> genre = <span class="ss">&#x27;drama&#x27;</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> total_minutes <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th><th>episodes</th><th>total_minutes</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>4</td><td>205</td></tr><tr><td>The Last Tide</td><td>2</td><td>119</td></tr><tr><td>Silver Thread</td><td>1</td><td>51</td></tr></tbody></table></div><div class="tnote">3 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">20</span><div class="q-body"><span class="q-tag"><span data-i18n="es">VISTA</span><span data-i18n="en">VIEW</span></span><h3><span data-i18n="es">Usuarios con su plan.</span><span data-i18n="en">Members with their plan.</span></h3><p><span data-i18n="es">Crea la vista <code>v_usuario_plan</code> con el id, correo e idioma del usuario y el nombre y precio mensual de su plan. Después, usándola, muestra para cada plan el número de usuarios y los ingresos mensuales que genera.</span><span data-i18n="en">Create the view <code>v_member_plan</code> with the member id, email and language and the name and monthly price of their plan. Then, using it, show for each plan the number of members and the monthly income it generates.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql">CREATE <span class="sk">OR</span> REPLACE VIEW v_usuario_plan <span class="sk">AS</span>
+<span class="sk">SELECT</span> u.id, u.email, u.idioma, pl.nombre <span class="sk">AS</span> plan, pl.precio_mensual
+<span class="sk">FROM</span> usuario u
+     <span class="sk">JOIN</span> plan pl <span class="sk">ON</span> u.id_plan = pl.id;</pre><pre class="code sql"><span class="sk">SELECT</span> plan, <span class="st">COUNT</span>(*) <span class="sk">AS</span> usuarios, <span class="st">SUM</span>(precio_mensual) <span class="sk">AS</span> ingresos
+<span class="sk">FROM</span> v_usuario_plan
+<span class="sk">GROUP</span> <span class="sk">BY</span> plan
+<span class="sk">ORDER</span> <span class="sk">BY</span> ingresos <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>plan</th><th>usuarios</th><th>ingresos</th></tr></thead><tbody><tr><td>Familiar</td><td>2</td><td>35.98</td></tr><tr><td>Premium</td><td>2</td><td>25.98</td></tr><tr><td>Básico</td><td>2</td><td>15.98</td></tr><tr><td>Gratuito</td><td>2</td><td>0.00</td></tr></tbody></table></div><div class="tnote">4 filas</div></div></div><div data-i18n="en"><pre class="code sql">CREATE <span class="sk">OR</span> REPLACE VIEW v_member_plan <span class="sk">AS</span>
+<span class="sk">SELECT</span> u.id, u.email, u.language, pl.name <span class="sk">AS</span> plan, pl.monthly_price
+<span class="sk">FROM</span> member u
+     <span class="sk">JOIN</span> plan pl <span class="sk">ON</span> u.id_plan = pl.id;</pre><pre class="code sql"><span class="sk">SELECT</span> plan, <span class="st">COUNT</span>(*) <span class="sk">AS</span> members, <span class="st">SUM</span>(monthly_price) <span class="sk">AS</span> ingresos
+<span class="sk">FROM</span> v_member_plan
+<span class="sk">GROUP</span> <span class="sk">BY</span> plan
+<span class="sk">ORDER</span> <span class="sk">BY</span> ingresos <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>plan</th><th>members</th><th>ingresos</th></tr></thead><tbody><tr><td>Family</td><td>2</td><td>35.98</td></tr><tr><td>Premium</td><td>2</td><td>25.98</td></tr><tr><td>Basic</td><td>2</td><td>15.98</td></tr><tr><td>Free</td><td>2</td><td>0.00</td></tr></tbody></table></div><div class="tnote">4 rows</div></div></div></div></details></div>
+
+  <div class="section-title"><span class="n">06</span><h2><span data-i18n="es">Índices y EXPLAIN</span><span data-i18n="en">Indexes and EXPLAIN</span></h2><div class="line"></div></div>
+
+<div class="q-block"><div class="q-head"><span class="q-num">21</span><div class="q-body"><span class="q-tag"><span data-i18n="es">ÍNDICE COMPUESTO</span><span data-i18n="en">COMPOSITE INDEX</span></span><h3><span data-i18n="es">Prefijo izquierdo.</span><span data-i18n="en">Leftmost prefix.</span></h3><p><span data-i18n="es">La tabla <code>visualizacion</code> tiene un índice <code>(id_perfil, visto_el, minutos)</code>. Indica para cada condición si el índice puede usarse y con qué columnas: (a) <code>id_perfil = 3</code>; (b) <code>visto_el = '2026-03-01'</code>; (c) <code>id_perfil = 3 AND visto_el &gt;= '2026-03-01'</code>; (d) <code>id_perfil = 3 AND minutos &gt; 30</code>; (e) <code>minutos &gt; 30</code>.</span><span data-i18n="en">The <code>viewing</code> table has an index <code>(id_profile, watched_on, minutes)</code>. For each condition say whether the index can be used and with which columns: (a) <code>id_profile = 3</code>; (b) <code>watched_on = '2026-03-01'</code>; (c) <code>id_profile = 3 AND watched_on &gt;= '2026-03-01'</code>; (d) <code>id_profile = 3 AND minutes &gt; 30</code>; (e) <code>minutes &gt; 30</code>.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><ul style="list-style:none;padding-left:0"><li><span data-i18n="es"><strong>(a)</strong> Sí, con <code>id_perfil</code> (primera columna).</span><span data-i18n="en"><strong>(a)</strong> Yes, with <code>id_profile</code> (first column).</span></li><li><span data-i18n="es"><strong>(b)</strong> No: se salta la primera columna.</span><span data-i18n="en"><strong>(b)</strong> No: it skips the first column.</span></li><li><span data-i18n="es"><strong>(c)</strong> Sí, con <code>id_perfil</code> y <code>visto_el</code> (la segunda como rango).</span><span data-i18n="en"><strong>(c)</strong> Yes, with <code>id_profile</code> and <code>watched_on</code> (the second as a range).</span></li><li><span data-i18n="es"><strong>(d)</strong> Solo con <code>id_perfil</code>: falta la segunda columna, así que <code>minutos</code> se filtra después, fila a fila.</span><span data-i18n="en"><strong>(d)</strong> Only with <code>id_profile</code>: the second column is missing, so <code>minutes</code> is filtered afterwards, row by row.</span></li><li><span data-i18n="es"><strong>(e)</strong> No: se salta el prefijo izquierdo.</span><span data-i18n="en"><strong>(e)</strong> No: it skips the leftmost prefix.</span></li></ul></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">22</span><div class="q-body"><span class="q-tag"><span data-i18n="es">FUNCIÓN SOBRE LA COLUMNA</span><span data-i18n="en">FUNCTION ON THE COLUMN</span></span><h3><span data-i18n="es">Reescribe para usar el índice.</span><span data-i18n="en">Rewrite to use the index.</span></h3><p><span data-i18n="es">Existe un índice sobre <code>visto_el</code>. Reescribe esta consulta para que pueda usarlo: <code>SELECT * FROM visualizacion WHERE YEAR(visto_el) = 2026 AND MONTH(visto_el) = 3;</code></span><span data-i18n="en">There is an index on <code>watched_on</code>. Rewrite this query so it can use it: <code>SELECT * FROM viewing WHERE YEAR(watched_on) = 2026 AND MONTH(watched_on) = 3;</code></span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> *
+<span class="sk">FROM</span> visualizacion
+<span class="sk">WHERE</span> visto_el &gt;= <span class="ss">&#x27;2026-03-01&#x27;</span>
+  <span class="sk">AND</span> visto_el &lt;  <span class="ss">&#x27;2026-04-01&#x27;</span>;</pre></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> *
+<span class="sk">FROM</span> viewing
+<span class="sk">WHERE</span> watched_on &gt;= <span class="ss">&#x27;2026-03-01&#x27;</span>
+  <span class="sk">AND</span> watched_on &lt;  <span class="ss">&#x27;2026-04-01&#x27;</span>;</pre></div><div class="prose"><p><span data-i18n="es">Un rango sobre la columna sin tocar permite el índice; una función sobre la columna obliga a calcularla para cada fila. Se usa el límite superior <em>exclusivo</em> (primer día del mes siguiente) para que funcione tanto con <code>DATE</code> como con <code>DATETIME</code>.</span><span data-i18n="en">A range on the untouched column allows the index; a function on the column forces computing it for every row. The upper bound is <em>exclusive</em> (first day of next month) so it works with both <code>DATE</code> and <code>DATETIME</code>.</span></p></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">23</span><div class="q-body"><span class="q-tag"><span data-i18n="es">¿MERECE ÍNDICE?</span><span data-i18n="en">WORTH AN INDEX?</span></span><h3><span data-i18n="es">Decide y justifica.</span><span data-i18n="en">Decide and justify.</span></h3><p><span data-i18n="es">Para cada columna, ¿crearías un índice? (a) <code>usuario.idioma</code> (4 valores distintos, 5 de 8 usuarios son <code>es</code>); (b) <code>usuario.email</code> (único, se busca para el inicio de sesión); (c) <code>perfil.infantil</code> (0 / 1); (d) <code>valoracion.id_serie</code> (se usa en los <code>JOIN</code>).</span><span data-i18n="en">For each column, would you create an index? (a) <code>member.language</code> (4 distinct values, 5 out of 8 members are <code>es</code>); (b) <code>member.email</code> (unique, searched at login); (c) <code>profile.kids</code> (0 / 1); (d) <code>rating.id_series</code> (used in <code>JOIN</code>s).</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><ul style="list-style:none;padding-left:0"><li><span data-i18n="es"><strong>(a)</strong> Casi nunca: pocos valores distintos, el índice apenas descarta filas.</span><span data-i18n="en"><strong>(a)</strong> Almost never: few distinct values, the index barely discards rows.</span></li><li><span data-i18n="es"><strong>(b)</strong> Sí, y además <code>UNIQUE</code>: busca una fila entre muchas y no debe repetirse.</span><span data-i18n="en"><strong>(b)</strong> Yes, and <code>UNIQUE</code> too: it looks for one row among many and must not repeat.</span></li><li><span data-i18n="es"><strong>(c)</strong> No: dos valores, mala selectividad.</span><span data-i18n="en"><strong>(c)</strong> No: two values, poor selectivity.</span></li><li><span data-i18n="es"><strong>(d)</strong> Sí; de hecho, forma parte de la clave primaria compuesta y las claves ajenas ya llevan índice en InnoDB.</span><span data-i18n="en"><strong>(d)</strong> Yes; in fact it belongs to the composite primary key, and foreign keys already carry an index in InnoDB.</span></li></ul></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">24</span><div class="q-body"><span class="q-tag"><span data-i18n="es">VERDADERO O FALSO</span><span data-i18n="en">TRUE OR FALSE</span></span><h3><span data-i18n="es">Índices y vistas.</span><span data-i18n="en">Indexes and views.</span></h3><p><span data-i18n="es">(a) Una vista almacena una copia de los datos. (b) Un índice acelera las lecturas pero puede ralentizar las escrituras. (c) <code>EXPLAIN</code> ejecuta la consulta y muestra su resultado. (d) <code>type = ALL</code> es el mejor caso. (e) El número de <code>rows</code> de <code>EXPLAIN</code> es un recuento exacto.</span><span data-i18n="en">(a) A view stores a copy of the data. (b) An index speeds up reads but can slow down writes. (c) <code>EXPLAIN</code> runs the query and shows its result. (d) <code>type = ALL</code> is the best case. (e) The <code>rows</code> number in <code>EXPLAIN</code> is an exact count.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><ul style="list-style:none;padding-left:0"><li><span data-i18n="es"><strong>(a)</strong> Falso: guarda la consulta, no los datos.</span><span data-i18n="en"><strong>(a)</strong> False: it stores the query, not the data.</span></li><li><span data-i18n="es"><strong>(b)</strong> Verdadero.</span><span data-i18n="en"><strong>(b)</strong> True.</span></li><li><span data-i18n="es"><strong>(c)</strong> Falso: muestra el plan de ejecución, no ejecuta el <code>SELECT</code>.</span><span data-i18n="en"><strong>(c)</strong> False: it shows the execution plan, it does not run the <code>SELECT</code>.</span></li><li><span data-i18n="es"><strong>(d)</strong> Falso: es el peor (recorre toda la tabla).</span><span data-i18n="en"><strong>(d)</strong> False: it is the worst (reads the whole table).</span></li><li><span data-i18n="es"><strong>(e)</strong> Falso: es una estimación.</span><span data-i18n="en"><strong>(e)</strong> False: it is an estimate.</span></li></ul></div></details></div>
+
+  <div class="section-title"><span class="n">07</span><h2><span data-i18n="es">Retos combinados</span><span data-i18n="en">Mixed challenges</span></h2><div class="line"></div></div>
+
+<div class="q-block"><div class="q-head"><span class="q-num">25</span><div class="q-body"><span class="q-tag"><span data-i18n="es">RETO</span><span data-i18n="en">CHALLENGE</span></span><h3><span data-i18n="es">Radiografía de los planes.</span><span data-i18n="en">X-ray of the plans.</span></h3><p><span data-i18n="es">Para cada plan, muestra su nombre, el número de usuarios, el número de perfiles de esos usuarios y la edad media de los usuarios (un decimal). Deben salir todos los planes.</span><span data-i18n="en">For each plan, show its name, the number of members, the number of profiles of those members and the members' average age (one decimal). All plans must appear.</span></p><p class="hint"><span data-i18n="es">Pista: <code>COUNT(DISTINCT u.id)</code>: al unir con perfiles, cada usuario se repite una vez por perfil.</span><span data-i18n="en">Hint: <code>COUNT(DISTINCT u.id)</code>: when joining profiles, each member repeats once per profile.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> pl.nombre <span class="sk">AS</span> plan, <span class="st">COUNT</span>(<span class="sk">DISTINCT</span> u.id) <span class="sk">AS</span> usuarios, <span class="st">COUNT</span>(pe.id) <span class="sk">AS</span> perfiles, <span class="st">ROUND</span>(<span class="st">AVG</span>(u.edad), <span class="sn">1</span>) <span class="sk">AS</span> edad_media
+<span class="sk">FROM</span> plan pl
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> usuario u <span class="sk">ON</span> u.id_plan = pl.id
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> perfil pe <span class="sk">ON</span> pe.id_usuario = u.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> pl.id, pl.nombre
+<span class="sk">ORDER</span> <span class="sk">BY</span> pl.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>plan</th><th>usuarios</th><th>perfiles</th><th>edad_media</th></tr></thead><tbody><tr><td>Gratuito</td><td>2</td><td>2</td><td>17.5</td></tr><tr><td>Básico</td><td>2</td><td>2</td><td>36.5</td></tr><tr><td>Premium</td><td>2</td><td>4</td><td>43.0</td></tr><tr><td>Familiar</td><td>2</td><td>5</td><td>39.4</td></tr></tbody></table></div><div class="tnote">4 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> pl.name <span class="sk">AS</span> plan, <span class="st">COUNT</span>(<span class="sk">DISTINCT</span> u.id) <span class="sk">AS</span> members, <span class="st">COUNT</span>(pe.id) <span class="sk">AS</span> profiles, <span class="st">ROUND</span>(<span class="st">AVG</span>(u.age), <span class="sn">1</span>) <span class="sk">AS</span> average_age
+<span class="sk">FROM</span> plan pl
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> member u <span class="sk">ON</span> u.id_plan = pl.id
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> profile pe <span class="sk">ON</span> pe.id_member = u.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> pl.id, pl.name
+<span class="sk">ORDER</span> <span class="sk">BY</span> pl.id;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>plan</th><th>members</th><th>profiles</th><th>average_age</th></tr></thead><tbody><tr><td>Free</td><td>2</td><td>2</td><td>17.5</td></tr><tr><td>Basic</td><td>2</td><td>2</td><td>36.5</td></tr><tr><td>Premium</td><td>2</td><td>4</td><td>43.0</td></tr><tr><td>Family</td><td>2</td><td>5</td><td>39.4</td></tr></tbody></table></div><div class="tnote">4 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">26</span><div class="q-body"><span class="q-tag"><span data-i18n="es">RETO</span><span data-i18n="en">CHALLENGE</span></span><h3><span data-i18n="es">El podio.</span><span data-i18n="en">The podium.</span></h3><p><span data-i18n="es">Muestra las 3 series mejor valoradas (media), contando solo las que tienen al menos 2 valoraciones, con su productora («Sin productora» si no tiene), número de valoraciones y media.</span><span data-i18n="en">Show the 3 best-rated series (average), counting only those with at least 2 ratings, with their studio (“No studio” if none), number of ratings and average.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> s.titulo, <span class="st">IFNULL</span>(p.nombre, <span class="ss">&#x27;Sin productora&#x27;</span>) <span class="sk">AS</span> productora, <span class="st">COUNT</span>(*) <span class="sk">AS</span> valoraciones, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.puntuacion), <span class="sn">1</span>) <span class="sk">AS</span> media
+<span class="sk">FROM</span> valoracion v
+     <span class="sk">JOIN</span> serie s <span class="sk">ON</span> v.id_serie = s.id
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> productora p <span class="sk">ON</span> s.id_productora = p.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.titulo, p.nombre
+<span class="sk">HAVING</span> <span class="st">COUNT</span>(*) &gt;= <span class="sn">2</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> media <span class="sk">DESC</span>, s.titulo
+<span class="sk">LIMIT</span> <span class="sn">3</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th><th>productora</th><th>valoraciones</th><th>media</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>Faro Films</td><td>3</td><td>9.0</td></tr><tr><td>La última marea</td><td>Atlántico Media</td><td>2</td><td>8.5</td></tr><tr><td>Sótano 13</td><td>Faro Films</td><td>2</td><td>7.5</td></tr></tbody></table></div><div class="tnote">3 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> s.title, <span class="st">IFNULL</span>(p.name, <span class="ss">&#x27;No studio&#x27;</span>) <span class="sk">AS</span> studio, <span class="st">COUNT</span>(*) <span class="sk">AS</span> ratings, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.score), <span class="sn">1</span>) <span class="sk">AS</span> average
+<span class="sk">FROM</span> rating v
+     <span class="sk">JOIN</span> series s <span class="sk">ON</span> v.id_series = s.id
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> studio p <span class="sk">ON</span> s.id_studio = p.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.title, p.name
+<span class="sk">HAVING</span> <span class="st">COUNT</span>(*) &gt;= <span class="sn">2</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> average <span class="sk">DESC</span>, s.title
+<span class="sk">LIMIT</span> <span class="sn">3</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th><th>studio</th><th>ratings</th><th>average</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>Faro Films</td><td>3</td><td>9.0</td></tr><tr><td>The Last Tide</td><td>Atlantic Media</td><td>2</td><td>8.5</td></tr><tr><td>Basement 13</td><td>Faro Films</td><td>2</td><td>7.5</td></tr></tbody></table></div><div class="tnote">3 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">27</span><div class="q-body"><span class="q-tag"><span data-i18n="es">RETO</span><span data-i18n="en">CHALLENGE</span></span><h3><span data-i18n="es">Actividad de cada usuario.</span><span data-i18n="en">Each member's activity.</span></h3><p><span data-i18n="es">Para cada usuario, muestra su correo, cuántos perfiles tiene y cuántas valoraciones han hecho en total entre todos sus perfiles. Primero los más activos.</span><span data-i18n="en">For each member, show their email, how many profiles they have and how many ratings they have made in total across all their profiles. Most active first.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> u.email, <span class="st">COUNT</span>(<span class="sk">DISTINCT</span> pe.id) <span class="sk">AS</span> perfiles, <span class="st">COUNT</span>(v.id_serie) <span class="sk">AS</span> valoraciones
+<span class="sk">FROM</span> usuario u
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> perfil pe <span class="sk">ON</span> pe.id_usuario = u.id
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> valoracion v <span class="sk">ON</span> v.id_perfil = pe.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> u.id, u.email
+<span class="sk">ORDER</span> <span class="sk">BY</span> valoraciones <span class="sk">DESC</span>, u.email;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>email</th><th>perfiles</th><th>valoraciones</th></tr></thead><tbody><tr><td>ana.lopez@correo.test</td><td>2</td><td>3</td></tr><tr><td>marta.silva@correo.test</td><td>3</td><td>3</td></tr><tr><td>carlos.ruiz@correo.test</td><td>1</td><td>2</td></tr><tr><td>lucie.martin@correo.test</td><td>2</td><td>2</td></tr><tr><td>sara.vega@correo.test</td><td>2</td><td>2</td></tr><tr><td>david.mora@correo.test</td><td>1</td><td>1</td></tr><tr><td>john.smith@correo.test</td><td>1</td><td>1</td></tr><tr><td>pablo.gil@correo.test</td><td>1</td><td>1</td></tr></tbody></table></div><div class="tnote">8 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> u.email, <span class="st">COUNT</span>(<span class="sk">DISTINCT</span> pe.id) <span class="sk">AS</span> profiles, <span class="st">COUNT</span>(v.id_series) <span class="sk">AS</span> ratings
+<span class="sk">FROM</span> member u
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> profile pe <span class="sk">ON</span> pe.id_member = u.id
+     <span class="sk">LEFT</span> <span class="sk">JOIN</span> rating v <span class="sk">ON</span> v.id_profile = pe.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> u.id, u.email
+<span class="sk">ORDER</span> <span class="sk">BY</span> ratings <span class="sk">DESC</span>, u.email;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>email</th><th>profiles</th><th>ratings</th></tr></thead><tbody><tr><td>ana.lopez@correo.test</td><td>2</td><td>3</td></tr><tr><td>marta.silva@correo.test</td><td>3</td><td>3</td></tr><tr><td>carlos.ruiz@correo.test</td><td>1</td><td>2</td></tr><tr><td>lucie.martin@correo.test</td><td>2</td><td>2</td></tr><tr><td>sara.vega@correo.test</td><td>2</td><td>2</td></tr><tr><td>david.mora@correo.test</td><td>1</td><td>1</td></tr><tr><td>john.smith@correo.test</td><td>1</td><td>1</td></tr><tr><td>pablo.gil@correo.test</td><td>1</td><td>1</td></tr></tbody></table></div><div class="tnote">8 rows</div></div></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">28</span><div class="q-body"><span class="q-tag"><span data-i18n="es">RETO</span><span data-i18n="en">CHALLENGE</span></span><h3><span data-i18n="es">Más largas que la serie media.</span><span data-i18n="en">Longer than the average series.</span></h3><p><span data-i18n="es">Muestra las series cuya duración total supera la duración total media de las series.</span><span data-i18n="en">Show the series whose total duration is above the average total duration of the series.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> s.titulo, <span class="st">SUM</span>(e.duracion_min) <span class="sk">AS</span> minutos_totales
+<span class="sk">FROM</span> serie s
+     <span class="sk">JOIN</span> episodio e <span class="sk">ON</span> e.id_serie = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.titulo
+<span class="sk">HAVING</span> <span class="st">SUM</span>(e.duracion_min) &gt; (<span class="sk">SELECT</span> <span class="st">AVG</span>(t.total)
+                              <span class="sk">FROM</span> (<span class="sk">SELECT</span> <span class="st">SUM</span>(duracion_min) <span class="sk">AS</span> total
+                                    <span class="sk">FROM</span> episodio
+                                    <span class="sk">GROUP</span> <span class="sk">BY</span> id_serie) t)
+<span class="sk">ORDER</span> <span class="sk">BY</span> minutos_totales <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>titulo</th><th>minutos_totales</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>205</td></tr><tr><td>La última marea</td><td>119</td></tr></tbody></table></div><div class="tnote">2 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> s.title, <span class="st">SUM</span>(e.duration_min) <span class="sk">AS</span> total_minutes
+<span class="sk">FROM</span> series s
+     <span class="sk">JOIN</span> episode e <span class="sk">ON</span> e.id_series = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> s.id, s.title
+<span class="sk">HAVING</span> <span class="st">SUM</span>(e.duration_min) &gt; (<span class="sk">SELECT</span> <span class="st">AVG</span>(t.total)
+                              <span class="sk">FROM</span> (<span class="sk">SELECT</span> <span class="st">SUM</span>(duration_min) <span class="sk">AS</span> total
+                                    <span class="sk">FROM</span> episode
+                                    <span class="sk">GROUP</span> <span class="sk">BY</span> id_series) t)
+<span class="sk">ORDER</span> <span class="sk">BY</span> total_minutes <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>title</th><th>total_minutes</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>205</td></tr><tr><td>The Last Tide</td><td>119</td></tr></tbody></table></div><div class="tnote">2 rows</div></div></div><div class="prose"><p><span data-i18n="es">La subconsulta más interna calcula la duración total de cada serie (tabla derivada, con alias) y la de fuera hace la media de esos totales.</span><span data-i18n="en">The innermost subquery computes each series' total duration (derived table, with an alias) and the one outside averages those totals.</span></p></div></div></details></div>
+<div class="q-block"><div class="q-head"><span class="q-num">29</span><div class="q-body"><span class="q-tag"><span data-i18n="es">RETO</span><span data-i18n="en">CHALLENGE</span></span><h3><span data-i18n="es">Productoras con buena nota.</span><span data-i18n="en">Well-rated studios.</span></h3><p><span data-i18n="es">Muestra las productoras cuya puntuación media (sobre todas las valoraciones de sus series) es de 8 o más, con esa media.</span><span data-i18n="en">Show the studios whose average score (over all the ratings of their series) is 8 or more, with that average.</span></p></div></div><details class="answer"><summary><span data-i18n="es">Ver solución</span><span data-i18n="en">Show solution</span></summary><div class="answer-body"><div data-i18n="es"><pre class="code sql"><span class="sk">SELECT</span> p.nombre <span class="sk">AS</span> productora, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.puntuacion), <span class="sn">1</span>) <span class="sk">AS</span> media
+<span class="sk">FROM</span> productora p
+     <span class="sk">JOIN</span> serie s <span class="sk">ON</span> s.id_productora = p.id
+     <span class="sk">JOIN</span> valoracion v <span class="sk">ON</span> v.id_serie = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> p.id, p.nombre
+<span class="sk">HAVING</span> <span class="st">AVG</span>(v.puntuacion) &gt;= <span class="sn">8</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> media <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>productora</th><th>media</th></tr></thead><tbody><tr><td>Atlántico Media</td><td>8.5</td></tr><tr><td>Faro Films</td><td>8.4</td></tr></tbody></table></div><div class="tnote">2 filas</div></div></div><div data-i18n="en"><pre class="code sql"><span class="sk">SELECT</span> p.name <span class="sk">AS</span> studio, <span class="st">ROUND</span>(<span class="st">AVG</span>(v.score), <span class="sn">1</span>) <span class="sk">AS</span> average
+<span class="sk">FROM</span> studio p
+     <span class="sk">JOIN</span> series s <span class="sk">ON</span> s.id_studio = p.id
+     <span class="sk">JOIN</span> rating v <span class="sk">ON</span> v.id_series = s.id
+<span class="sk">GROUP</span> <span class="sk">BY</span> p.id, p.name
+<span class="sk">HAVING</span> <span class="st">AVG</span>(v.score) &gt;= <span class="sn">8</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> average <span class="sk">DESC</span>;</pre><div class="reltab"><div class="scroll-x"><table class="rel"><thead><tr><th>studio</th><th>average</th></tr></thead><tbody><tr><td>Atlantic Media</td><td>8.5</td></tr><tr><td>Faro Films</td><td>8.4</td></tr></tbody></table></div><div class="tnote">2 rows</div></div></div></div></details></div>
+</main>
+
+<footer>
+
+</footer>
+
+</div><!-- /#ut5-app -->
+<script>
+function setLang(lang){
+  var app = document.getElementById('ut5-app');
+  if(app) app.setAttribute('data-lang', lang);
+  document.documentElement.setAttribute('lang', lang);
+  document.getElementById('btn-es').classList.toggle('active', lang==='es');
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  try{ localStorage.setItem('ut5-lang', lang); }catch(e){}
+}
+(function(){
+  var saved = null;
+  try{ saved = localStorage.getItem('ut5-lang'); }catch(e){}
+  if(saved === 'en' || saved === 'es'){ setLang(saved); }
+})();
+</script>
+
+
+<script>
+(function(){
+  var body = document.body;
+  var tg = document.querySelector('.sidebar-toggle');
+  var bd = document.querySelector('.sidebar-backdrop');
+  var sb = document.querySelector('.sidebar');
+  if(!tg || !bd || !sb) return;
+  var KEY = 'bbdd-sidebar';
+  function isNarrow(){ return window.matchMedia('(max-width:880px)').matches; }
+  function setCollapsed(collapsed, remember){
+    body.classList.toggle('sidebar-collapsed', collapsed);
+    if(remember){
+      try{ localStorage.setItem(KEY, collapsed ? 'collapsed' : 'open'); }catch(e){}
+    }
+  }
+  var saved = null;
+  try{ saved = localStorage.getItem(KEY); }catch(e){}
+  if(saved === 'collapsed' || saved === 'open'){
+    setCollapsed(saved === 'collapsed', false);
+  } else {
+    setCollapsed(isNarrow(), false);
+  }
+  tg.addEventListener('click', function(){
+    setCollapsed(!body.classList.contains('sidebar-collapsed'), true);
+  });
+  bd.addEventListener('click', function(){ setCollapsed(true, true); });
+  sb.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(isNarrow()){ setCollapsed(true, true); }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var THEME_KEY = 'bbdd-theme';
+  var btn = document.getElementById('theme-toggle');
+  var icon = document.getElementById('theme-toggle-icon');
+  var label = document.getElementById('theme-toggle-label');
+  function apply(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    if(icon) icon.textContent = theme === 'light' ? '🌙' : '☀️';
+    if(label) label.textContent = theme === 'light' ? 'Modo oscuro' : 'Modo claro';
+  }
+  var saved = null;
+  try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+  apply(saved === 'light' ? 'light' : 'dark');
+  if(btn){
+    btn.addEventListener('click', function(){
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      apply(next);
+      try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+    });
+  }
+})();
+</script>
+</body>
+</html>
