@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UT5 · Resumen — Consultas básicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#15171c;
+  --ink-soft:#4b4f58;
+  --ink-dim:#767c8a;
+  --paper:#ffffff;
+  --stage-bg:#f0ede6;
+  --line:#e7e3da;
+  --blue:#1b39e6;
+  --blue-deep:#0d1a7a;
+  --lilac:#e9c3ef;
+  --mint:#8ed0aa;
+  --mint-deep:#3f9468;
+  --yellow:#ffd23f;
+  --orange:#ff5a2e;
+  --shadow: 0 30px 70px -30px rgba(20,20,30,.35);
+  --tint-blue: color-mix(in srgb, var(--blue) 10%, var(--paper));
+  --tint-mint: color-mix(in srgb, var(--mint-deep) 14%, var(--paper));
+  --tint-ink: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --tint-yellow: color-mix(in srgb, var(--yellow) 22%, var(--paper));
+}
+html[data-theme="dark"]{
+  --ink:#f1f0ec;
+  --ink-soft:#c7c8d2;
+  --ink-dim:#9296a8;
+  --paper:#22242c;
+  --stage-bg:#15161b;
+  --line:#3a3d48;
+  --blue-deep:#93a8ff;
+  --mint-deep:#7fd9a8;
+  --shadow: 0 30px 70px -30px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--stage-bg);
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:28px 16px;
+}
+h1,h2,h3,h4{font-family:'Baloo 2','Poppins',system-ui,sans-serif;margin:0;letter-spacing:-0.01em;text-wrap:balance;}
+p{margin:0;}
+a{color:inherit;}
+
+#deck-app{width:100%;max-width:1200px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+
+/* ============ toolbar ============ */
+.toolbar{
+  width:100%;
+  max-width:1160px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-family:'Inter',sans-serif;
+}
+.toolbar-group{display:flex;align-items:center;gap:8px;}
+.toolbar-title{
+  font-family:'Baloo 2',sans-serif;
+  font-weight:700;
+  font-size:16px;
+  color:var(--ink-soft);
+}
+.tb-btn{
+  appearance:none;border:2px solid var(--ink);background:var(--paper);color:var(--ink);
+  font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;
+  padding:8px 14px;border-radius:999px;cursor:pointer;line-height:1;
+  transition:transform .12s ease, background .12s ease, color .12s ease;
+}
+.tb-btn:hover{transform:translateY(-2px);}
+.tb-btn.active{background:var(--ink);color:var(--paper);}
+.tb-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+.lang-group{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;}
+.lang-group .tb-btn{border:none;border-radius:0;padding:8px 16px;}
+.lang-group .tb-btn+.tb-btn{border-left:2px solid var(--ink);}
+
+/* ============ stage ============ */
+.stage-wrap{
+  width:100%;
+  max-width:1160px;
+  aspect-ratio:16/9;
+  position:relative;
+}
+.stage{
+  position:absolute;inset:0;
+  background:var(--paper);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+.stage:fullscreen{border-radius:0;max-width:none;}
+.stage:fullscreen .slide{padding:5vw 6vw;}
+
+.slide{
+  position:absolute;inset:0;
+  display:none;
+  padding:56px 64px;
+  overflow:hidden;
+}
+.slide.is-active{display:block;}
+.slide-inner{
+  position:relative;z-index:2;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:18px;
+  max-width:980px;
+}
+.eyebrow{
+  font-family:'Baloo 2',sans-serif;font-weight:700;
+  font-size:clamp(14px,1.6vw,18px);
+  color:var(--blue-deep);
+  text-transform:uppercase;letter-spacing:.04em;
+}
+.slide h2{font-size:clamp(26px,3.6vw,44px);line-height:1.08;font-weight:800;max-width:16ch;}
+.slide .mega{font-size:clamp(34px,6vw,72px);line-height:1.02;font-weight:800;}
+.lede-lg{font-size:clamp(16px,1.9vw,22px);color:var(--ink-soft);max-width:62ch;line-height:1.5;}
+.note{font-size:clamp(15px,1.6vw,18px);color:var(--ink-soft);max-width:66ch;line-height:1.55;}
+.byline{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:clamp(16px,1.8vw,20px);color:var(--ink-soft);}
+
+/* ============ deco shapes ============ */
+.deco-corner{position:absolute;z-index:1;pointer-events:none;}
+.deco-a{width:230px;height:230px;top:-70px;right:-70px;border-radius:50%;background:var(--blue);}
+.deco-b{width:160px;height:160px;bottom:-50px;left:-50px;background:var(--lilac);clip-path:polygon(0 100%,0 0,100% 100%);}
+
+.slide[data-deco="2"] .deco-a{background:var(--yellow);top:-90px;left:-90px;right:auto;border-radius:50%;}
+.slide[data-deco="2"] .deco-b{display:none;}
+
+.slide[data-deco="3"] .deco-a{width:210px;height:210px;top:-60px;right:-60px;border-radius:50%;border:38px solid var(--blue);background:transparent;}
+.slide[data-deco="3"] .deco-b{width:130px;height:130px;bottom:-40px;left:-40px;background:var(--mint);clip-path:polygon(0 0,100% 100%,0 100%);}
+
+.slide[data-deco="4"] .deco-a{width:200px;height:200px;bottom:-70px;right:-70px;top:auto;border-radius:50%;background:var(--orange);}
+.slide[data-deco="4"] .deco-b{width:150px;height:150px;top:-50px;left:-50px;bottom:auto;background:var(--lilac);clip-path:polygon(100% 0,0 0,100% 100%);}
+
+.slide[data-deco="5"] .deco-a{width:220px;height:220px;top:-80px;left:-80px;right:auto;border-radius:50%;background:var(--mint);}
+.slide[data-deco="5"] .deco-b{width:120px;height:120px;bottom:-40px;right:-40px;left:auto;background:var(--yellow);clip-path:polygon(0 0,100% 0,100% 100%);}
+
+.slide[data-deco="6"] .deco-a{width:200px;height:200px;top:-70px;right:-70px;border-radius:50%;background:var(--lilac);}
+.slide[data-deco="6"] .deco-b{width:170px;height:170px;bottom:-60px;left:-60px;background:var(--blue);clip-path:polygon(0 0,100% 100%,0 100%);}
+
+.slide[data-deco="title"] .deco-a{width:340px;height:340px;top:-110px;right:-110px;border-radius:50%;background:var(--blue);}
+.slide[data-deco="title"] .deco-b{width:230px;height:230px;bottom:-70px;left:-70px;background:var(--lilac);clip-path:polygon(0 100%,0 0,100% 100%);}
+.slide.slide-title .slide-inner{gap:22px;}
+
+.slide[data-deco="activity"] .deco-a{width:260px;height:260px;top:-90px;left:-90px;right:auto;border-radius:50%;background:var(--orange);opacity:.16;}
+.activity-inner{align-items:flex-start;gap:12px;}
+.activity-inner .lede-lg{max-width:70ch;}
+.slide[data-deco="activity"],.slide[data-deco="solucion"]{overflow-y:auto;}
+.activity-badge.team{background:var(--blue);box-shadow:0 14px 30px -10px rgba(27,57,230,.55);}
+.quiz-cards .card{display:flex;flex-direction:column;gap:8px;}
+.quiz-cards .card p{font-size:14.5px;font-weight:600;line-height:1.4;}
+.scenario-card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:18px 22px;margin-top:4px;}
+.scenario-card p{font-size:16px;font-weight:600;line-height:1.5;}
+.activity-badge{
+  width:64px;height:64px;border-radius:50%;background:var(--orange);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;
+  box-shadow:0 14px 30px -10px rgba(255,90,46,.55);
+  flex:none;
+}
+
+.activity-prompts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;}
+.activity-prompt{
+  display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:999px;
+  padding:9px 18px 9px 9px;background:var(--paper);font-size:14.5px;font-weight:600;
+}
+.activity-prompt .num{
+  width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:13px;
+}
+.activity-prompt.p-campo .num{background:var(--blue);}
+.activity-prompt.p-registro .num{background:var(--mint-deep);}
+.activity-prompt.p-clave .num{background:var(--orange);}
+
+.solution-badge{
+  width:64px;height:64px;border-radius:50%;background:var(--mint-deep);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Baloo 2',sans-serif;font-weight:800;font-size:30px;
+  box-shadow:0 14px 30px -10px rgba(63,148,104,.55);
+  flex:none;
+}
+.slide[data-deco="solucion"] .deco-a{width:260px;height:260px;top:-90px;left:-90px;right:auto;border-radius:50%;background:var(--mint);opacity:.22;}
+
+/* ============ content components ============ */
+.index-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 34px;}
+.index-list li{display:flex;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);}
+.ix-num{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;color:var(--blue);}
+.ix-txt{font-size:16px;color:var(--ink-soft);}
+
+.chain{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;}
+.chain-step{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:14px 14px;min-width:135px;flex:1;}
+.chain-tag{display:inline-block;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:12px;letter-spacing:.05em;color:var(--blue-deep);margin-bottom:6px;}
+.chain-step p{font-size:14.5px;font-weight:600;}
+.chain-arrow{align-self:center;font-size:22px;color:var(--ink-dim);}
+
+.pillbox{display:flex;flex-wrap:wrap;gap:10px;}
+.pill,.pill-lg{
+  display:inline-flex;align-items:center;
+  border:2px solid var(--ink);border-radius:999px;
+  font-family:'Baloo 2',sans-serif;font-weight:600;
+  background:var(--paper);
+}
+.pill{padding:8px 16px;font-size:14px;}
+.pill-lg{padding:12px 20px;font-size:16px;}
+.pill.ghost{border-style:dashed;color:var(--ink-dim);border-color:var(--ink-dim);font-weight:500;}
+
+.tl-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.tl-row-4{grid-template-columns:repeat(4,1fr);}
+.tl-card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:16px 18px;}
+.tl-icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--tint-blue);margin-bottom:12px;}
+.tl-icon svg{display:block;}
+.tl-year{display:inline-block;font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:13px;color:var(--blue-deep);background:var(--tint-blue);border-radius:999px;padding:3px 10px;margin-bottom:10px;}
+.tl-card h4{font-size:17px;margin-bottom:6px;line-height:1.2;}
+.tl-card p{font-size:13.5px;color:var(--ink-soft);line-height:1.4;}
+
+.cards{display:grid;gap:14px;}
+.cards-2{grid-template-columns:repeat(2,1fr);}
+.cards-3{grid-template-columns:repeat(3,1fr);}
+.cards-4{grid-template-columns:repeat(4,1fr);}
+.cards-5{grid-template-columns:repeat(5,1fr);}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:16px 18px;}
+.card.small{padding:14px 16px;}
+.card .tag{display:inline-block;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--blue-deep);background:var(--tint-blue);border-radius:999px;padding:3px 10px;margin-bottom:10px;}
+.card h4{font-size:16px;margin-bottom:6px;line-height:1.2;}
+.card p{font-size:13.5px;color:var(--ink-soft);line-height:1.42;}
+
+.gloss-grid .card, .gloss-grid .gloss-item{background:var(--paper);}
+.gloss-item{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:16px 18px;}
+.gloss-item h4{font-size:15.5px;margin-bottom:6px;}
+.gloss-item p{font-size:13px;color:var(--ink-soft);line-height:1.4;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:34px;}
+.col-h{display:block;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;}
+.col-h-good{color:var(--mint-deep);}
+.col-h-bad{color:var(--orange);}
+.check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.check-list li{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;color:var(--ink-soft);}
+.check-icon{color:var(--mint-deep);font-weight:800;}
+.x-icon{color:var(--orange);font-weight:800;}
+.col-badge{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex:none;vertical-align:middle;}
+.col-badge.good{background:var(--mint-deep);}
+.col-badge.bad{background:var(--orange);}
+.problem-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;}
+.problem-list li{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;}
+
+.diagram-box{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;}
+.diagram-box svg{display:block;width:100%;height:auto;}
+
+.gloss-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:8px;flex:none;}
+
+.chart-grid{border:2px solid var(--ink);border-radius:14px;overflow:hidden;}
+.chart-row{display:grid;grid-template-columns:1.1fr repeat(4,1fr);}
+.chart-row+.chart-row{border-top:2px solid var(--ink);}
+.chart-cell{padding:4px 10px;display:flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1.05;border-left:2px solid var(--ink);}
+.chart-cell:first-child{border-left:none;justify-content:flex-start;font-family:'Spline Sans Mono',monospace;font-weight:600;background:var(--stage-bg);}
+.chart-row.head{background:#15171c;color:#e9ecf7;}
+.chart-row.head .chart-cell{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.03em;border-left-color:#3a3d48;padding:4px 10px;}
+.chart-row.head .chart-cell:first-child{background:#15171c;}
+.chart-row.winner{background:var(--tint-mint);}
+.ok{color:var(--mint-deep);font-weight:800;font-size:14px;}
+.no{color:var(--orange);font-weight:800;font-size:14px;}
+
+.arch{display:flex;flex-direction:column;gap:10px;}
+.arch-layer{border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;color:#fff;}
+.arch-layer .lbl{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:13px;letter-spacing:.03em;}
+.arch-layer span:last-child{font-size:14px;opacity:.92;}
+.arch-layer.ext{background:var(--blue);}
+.arch-layer.con{background:var(--blue-deep);}
+.arch-layer.int{background:var(--ink);color:var(--paper);}
+
+.code{
+  font-family:'Spline Sans Mono',monospace;font-size:13.5px;line-height:1.7;
+  background:#15171c;color:#e9ecf7;border-radius:14px;padding:16px 20px;
+  white-space:pre-wrap;margin-top:10px;
+}
+.code .kw{color:#8fd0aa;font-weight:600;}
+.code .cm{color:#9aa1b8;}
+
+.final-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;counter-reset:fin;}
+.final-list li{counter-increment:fin;position:relative;padding-left:30px;font-size:15.5px;color:var(--ink-soft);line-height:1.4;}
+.final-list li::before{content:counter(fin);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:'Baloo 2',sans-serif;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.credits{margin-top:8px;font-size:11.5px;color:var(--ink-dim);max-width:70ch;line-height:1.5;}
+
+/* ============ bilingual toggle (self-contained wrapper, not <html>) ============ */
+[data-i18n]{display:none;}
+#deck-app[data-lang="es"] [data-i18n="es"]{display:revert;}
+#deck-app[data-lang="en"] [data-i18n="en"]{display:revert;}
+#deck-app[data-lang="es"] span[data-i18n="es"],
+#deck-app[data-lang="en"] span[data-i18n="en"]{display:inline;}
+
+/* ============ nav row ============ */
+.nav-row{
+  width:100%;max-width:1160px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.nav-btn{
+  appearance:none;border:2px solid var(--ink);background:var(--paper);color:var(--ink);
+  width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s ease, background .12s ease, color .12s ease;
+}
+.nav-btn:hover{background:var(--ink);color:#fff;transform:translateY(-2px);}
+.nav-btn:disabled{opacity:.3;cursor:default;transform:none;background:var(--paper);color:var(--ink);}
+.nav-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+.progress-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.progress-track{width:100%;height:6px;border-radius:999px;background:var(--line);overflow:hidden;}
+.progress-fill{height:100%;background:var(--blue);border-radius:999px;transition:width .25s ease;}
+.slide-counter{font-family:'Spline Sans Mono',monospace;font-size:13px;color:var(--ink-dim);}
+.hint{font-size:12px;color:var(--ink-dim);text-align:center;}
+
+@media (max-width:760px){
+  .slide{padding:34px 26px;}
+  .cards-3,.cards-4,.cards-5{grid-template-columns:repeat(2,1fr);}
+  .tl-row,.tl-row-4{grid-template-columns:1fr;}
+  .index-list{grid-template-columns:1fr;}
+  .two-col{grid-template-columns:1fr;}
+  .problem-list{grid-template-columns:1fr;}
+  .chart-cell{padding:7px 5px;font-size:10.5px;}
+}
+</style>
+
+
+<style>
+  /* Hardcoded colors on purpose (no var(--...) lookups): some pages, like the
+     bright résumé deck, redefine --ink/--line/--bg-alt for their own theme,
+     and the sidebar must stay visually identical everywhere. */
+  .sidebar{
+    position:fixed; top:0; left:0; bottom:0; width:252px;
+    background:#1f2020; border-right:1px solid #3d3d3d;
+    overflow-y:auto; padding:26px 18px 30px; z-index:100000;
+    font-family:'Inter',system-ui,sans-serif;
+  }
+  .sidebar::-webkit-scrollbar{width:8px;}
+  .sidebar::-webkit-scrollbar-thumb{background:#3d3d3d; border-radius:4px;}
+  .sidebar .brand{
+    font-family:'Fraunces',serif; font-weight:700; color:#ece9e0;
+    font-size:1.15rem; display:block; margin:2px 6px 2px;
+  }
+  .sidebar .brand-sub{
+    font-family:'Spline Sans Mono',monospace; font-size:12px; color:#767c98;
+    letter-spacing:.04em; display:block; margin:0 6px 26px;
+  }
+  .sidebar nav{display:flex; flex-direction:column; gap:1px;}
+  .sidebar a{
+    display:block; padding:8px 10px; border-radius:4px; font-size:14.5px;
+    color:#a6acc4; text-decoration:none; line-height:1.35;
+  }
+  .sidebar a:hover{background:rgba(255,255,255,.07); color:#a9ecdf;}
+  .sidebar a.active{background:rgba(58,207,186,.16); color:#3acfba; font-weight:600;}
+  .sidebar .group-label{
+    font-family:'Spline Sans Mono',monospace; font-size:11.5px; letter-spacing:.07em;
+    text-transform:uppercase; color:#767c98; margin:22px 0 6px; padding:0 10px;
+  }
+  .sidebar .group-label:first-of-type{margin-top:4px;}
+  .sidebar .ut-group{margin-bottom:1px;}
+  .sidebar .ut-group > a{font-weight:600;}
+  .sidebar .ut-children{
+    display:flex; flex-direction:column; padding-left:14px; margin:2px 0 6px 20px;
+    border-left:1px solid #3d3d3d;
+  }
+  .sidebar .ut-children a{font-size:13.5px; padding:6px 10px; font-weight:400;}
+  .sidebar a.pending{color:#767c98; cursor:default; opacity:.55;}
+  .sidebar a.pending:hover{background:none; color:#767c98;}
+
+  .sidebar{transition:transform .22s ease;}
+  .sidebar-toggle{
+    display:flex; position:fixed; top:12px; left:12px; z-index:100001;
+    width:42px; height:42px; border-radius:8px;
+    background:#292929; border:1px solid #3d3d3d;
+    color:#ece9e0; font-size:18px; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .sidebar-toggle:hover{background:#333;}
+  .sidebar-backdrop{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99999;}
+  body{margin-left:252px !important; transition:margin-left .22s ease;}
+
+  body.sidebar-collapsed{margin-left:0 !important;}
+  body.sidebar-collapsed .sidebar{
+    transform:translateX(-100%);
+    box-shadow:none;
+  }
+
+  @media(max-width:880px){
+    body{margin-left:0 !important;}
+    .sidebar{
+      transform:translateX(-100%);
+      box-shadow:0 0 40px rgba(0,0,0,.55);
+    }
+    body:not(.sidebar-collapsed) .sidebar{transform:translateX(0);}
+    body:not(.sidebar-collapsed) .sidebar-backdrop{display:block;}
+  }
+</style>
+
+<style>
+#deck-app{--panel:var(--paper);--clay:var(--ink);--teal:var(--blue);--accent-text:var(--blue-deep);}
+.slide h2{max-width:24ch;}
+.slide-inner{gap:14px;}
+.split{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:center;}
+.split-l,.split-r{min-width:0;}
+.split .diagram-box{padding:8px 10px;}
+.schema-box{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;}
+.sl{font-family:'Spline Sans Mono',monospace;font-size:13.5px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;}
+.sl u{text-underline-offset:3px;text-decoration-thickness:1.5px;}
+.sl i.fk{font-style:italic;color:var(--blue-deep);}
+.sl .ak{text-decoration:underline dashed;text-underline-offset:3px;}
+.sleg{font-size:11.5px;color:var(--ink-dim);margin-top:4px;}
+.sleg .ak{text-decoration:underline dashed;}
+.sleg i.fk{color:var(--blue-deep);}
+.tables-row{display:none;gap:14px;flex-wrap:wrap;}
+#deck-app[data-lang="es"] .tables-row[data-i18n="es"],#deck-app[data-lang="en"] .tables-row[data-i18n="en"]{display:flex;}
+.reltab{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:8px 10px;}
+.reltab .tname{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:13px;margin-bottom:4px;}
+table.rel{border-collapse:collapse;font-family:'Spline Sans Mono',monospace;font-size:12px;}
+table.rel th,table.rel td{border:1px solid var(--line);padding:2px 9px;text-align:left;white-space:nowrap;}
+table.rel th{background:var(--tint-blue);font-weight:600;}
+table.rel th u{text-underline-offset:3px;}
+table.rel th i.fk{font-style:italic;color:var(--blue-deep);}
+table.rel th .ak{text-decoration:underline dashed;}
+.null{color:var(--ink-dim);font-style:italic;}
+.prompts{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:3px;font-size:15px;font-weight:600;color:var(--ink-soft);}
+.prompts li[data-i18n]{display:none;}
+#deck-app[data-lang="es"] .prompts li[data-i18n="es"],#deck-app[data-lang="en"] .prompts li[data-i18n="en"]{display:list-item;}
+ul.bul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:15px;color:var(--ink-soft);line-height:1.42;}
+ul.bul li[data-i18n]{display:none;}
+#deck-app[data-lang="es"] ul.bul li[data-i18n="es"],#deck-app[data-lang="en"] ul.bul li[data-i18n="en"]{display:list-item;}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;}
+.kv-row{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);}
+.kv-k{font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:12.5px;color:var(--blue-deep);flex:0 0 150px;}
+.kv-v{font-size:13.5px;color:var(--ink-soft);line-height:1.35;}
+pre.code{font-family:'Spline Sans Mono',monospace;font-size:13px;line-height:1.55;background:#15171c;color:#e9ecf7;border-radius:14px;padding:14px 18px;white-space:pre;margin:0;overflow-x:auto;}
+.quiz-cards .tag{font-size:11.5px;}
+.slide-title .lede-lg{margin-top:-4px;}
+.chain-step.on{background:var(--tint-blue);}
+.slide[data-deco="activity"] .slide-inner,.slide[data-deco="solucion"] .slide-inner{justify-content:flex-start;padding-top:2px;}
+.activity-badge,.solution-badge{width:48px;height:48px;font-size:22px;}
+.activity-inner h2{max-width:none;}
+code{font-family:'Spline Sans Mono',monospace;font-size:.92em;background:var(--tint-ink);border-radius:4px;padding:0 4px;}
+.note code,.card code,.kv-v code{background:var(--tint-ink);}
+@media(max-width:760px){.split{grid-template-columns:1fr;}.kv{grid-template-columns:1fr;}}
+
+.card p{font-size:15.5px;}.card h4{font-size:18px;}.card .tag{font-size:13px;}
+.tl-card p{font-size:15px;}
+.gloss-item h4{font-size:17px;}.gloss-item p{font-size:14.5px;}
+.sl{font-size:16.5px;line-height:1.6;}
+.sleg{font-size:12.5px;}
+table.rel{font-size:14.5px;}table.rel th,table.rel td{padding:4px 13px;}
+.reltab .tname{font-size:15px;}
+.kv-k{font-size:14px;flex-basis:170px;}.kv-v{font-size:15.5px;}
+ul.bul{font-size:17px;gap:9px;}
+.prompts{font-size:18px;gap:5px;}
+.scenario-card p{font-size:17px;}
+pre.code{font-size:15px;}
+.final-list li{font-size:18px;padding-left:34px;}.final-list li::before{width:25px;height:25px;font-size:13px;}
+.final-list{gap:12px;}
+.chain-step p{font-size:16.5px;}
+.slide-final .credits{font-size:12.5px;}
+.quiz-cards .card p{font-size:16px;}
+</style>
+
+<style>
+pre.code{line-height:1.5;padding:12px 16px;}
+pre.code.sm{line-height:1.42;padding:10px 14px;}
+pre.code .sk{color:#7cc4ff;font-weight:600;} pre.code .st{color:#c9a0ff;} pre.code .ss{color:#f2b872;}
+pre.code .sn{color:#8fe3a2;} pre.code .sc{color:#7f8aa6;font-style:italic;}
+.grid-sql{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;}
+.grid-sql > div{min-width:0;}
+.split-l pre.code,.split-r pre.code{max-width:100%;}
+.split{grid-template-columns:1.15fr 1fr;}
+.slide .kv{gap:2px 22px;}
+.slide .kv-row{padding:4px 0;}
+.slide .kv-k{font-size:15px;flex-basis:165px;} .slide .kv-v{font-size:16.5px;line-height:1.3;}
+.slide .kv-row{padding:6px 0;}
+.cards-4 .card p{font-size:16px;} .cards-4 .card h4{font-size:18px;}
+.tables-row .reltab{margin-bottom:8px;}
+table.rel{font-size:15px;} table.rel th,table.rel td{padding:4px 12px;} .reltab .tname{font-size:16px;}
+.sl{font-size:15.5px;line-height:1.55;}
+pre.code{font-size:16px;} pre.code.sm{font-size:15px;}
+.note{font-size:17px;}
+
+.split.splitc{grid-template-columns:1.7fr 1fr;}
+.stack{display:flex;flex-direction:column;gap:10px;}
+.stack pre.code.sm{font-size:14px;line-height:1.33;padding:8px 14px;}
+.stack ul.bul{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;gap:14px;font-size:16px;}
+.stack ul.bul li[data-i18n]{background:var(--tint-blue);border-radius:10px;padding:8px 12px;}
+.grid-sql pre.code.sm{font-size:13.2px;padding:10px 10px;}
+</style>
+
+<style>
+/* ==== UT4 resumen v2 (caso Maratón) ==== */
+.slide{padding:38px 50px;overflow-y:auto;}
+.slide-inner{max-width:none;justify-content:flex-start;gap:12px;}
+.slide-title .slide-inner,.slide-final .slide-inner{justify-content:center;}
+.slide h2{font-size:clamp(24px,2.9vw,34px);max-width:none;}
+.slide .eyebrow{font-size:clamp(12px,1.25vw,15px);}
+.activity-badge,.solution-badge{width:40px;height:40px;font-size:19px;}
+.lay-col{display:flex;flex-direction:column;gap:12px;min-width:0;}
+.lay-row{display:grid;gap:18px;align-items:start;min-width:0;}
+.lay-row > *{min-width:0;}
+pre.code{margin:0;line-height:1.45;padding:11px 15px;overflow-x:auto;}
+.col-h{display:block;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:12px;letter-spacing:.02em;text-transform:uppercase;color:var(--blue-deep);margin:0 0 4px;}
+ul.bul{font-size:15.5px;gap:8px;}
+p.para{font-size:15.5px;color:var(--ink-soft);line-height:1.42;}
+.note{font-size:15px;max-width:none;background:var(--tint-blue);border-radius:12px;padding:9px 14px;margin-top:2px;}
+.cards .card{padding:12px 14px;}
+.cards .card.hl{background:var(--tint-yellow);}
+.cards .card.warn{background:color-mix(in srgb, var(--orange) 14%, var(--paper));border-color:var(--orange);}
+.card p{font-size:14.5px;} .card h4{font-size:16.5px;}
+.cards-4 .card p,.cards-5 .card p{font-size:14px;}
+.slide .kv .kv-row{padding:4px 0;} .slide .kv-k{font-size:13.5px;flex-basis:170px;} .slide .kv-v{font-size:15px;}
+.reltab{padding:6px 9px;overflow:hidden;} table.rel{font-size:13.5px;} table.rel th,table.rel td{padding:3px 10px;white-space:nowrap;}
+table.rel td.hlc{background:var(--tint-yellow);}
+.reltab .tname{font-size:14px;}
+.sl{font-size:14px;line-height:1.5;} .schema-box{padding:11px 15px;gap:4px;}
+.sleg{font-size:11.5px;}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.vd{background:var(--paper);border:2px solid var(--mint-deep);border-radius:14px;padding:12px 16px;}
+.vd.no{border-color:var(--orange);}
+.vd .vt{display:block;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:12px;letter-spacing:.04em;margin-bottom:4px;color:var(--mint-deep);}
+.vd.no .vt{color:var(--orange);}
+.vd p{font-size:16px;color:var(--ink);line-height:1.4;}
+.errs{display:flex;flex-direction:column;gap:8px;}
+.errbox{background:color-mix(in srgb, var(--orange) 13%, var(--paper));border:1.5px solid var(--orange);border-radius:10px;padding:7px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px;}
+.errbox code{font-family:'Spline Sans Mono',monospace;font-size:12px;color:#b4402f;background:none;padding:0;overflow-wrap:anywhere;}
+html[data-theme="dark"] .errbox code{color:#ff9a86;}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+ol.steps li{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:12px;padding:7px 14px;background:var(--paper);}
+ol.steps li.on{background:var(--tint-yellow);border-color:var(--ink);}
+ol.steps .sn{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;color:var(--blue);width:22px;}
+ol.steps .st-t{flex:1;font-size:16px;} ol.steps .st-c{font-size:13.5px;font-weight:600;color:var(--blue-deep);background:none;}
+.chain-step.on{background:var(--tint-yellow);}
+.final-list li{font-size:16.5px;}
+.slide-title .lede-lg{max-width:60ch;}
+.index-list{gap:4px 34px;}
+.sx{font-family:'Spline Sans Mono',monospace;font-size:13.5px;line-height:1.5;white-space:pre;margin-top:10px;color:var(--ink-soft);} .sx strong{color:var(--ink);} .sleg-out{margin-top:6px;}
+.er-fig{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px;}
+.er-fig svg{width:100%;height:auto;display:block;}
+table.typetab{width:100%;border-collapse:collapse;font-size:16px;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;}
+table.typetab th{background:var(--tint-blue);text-align:left;padding:8px 14px;font-size:14px;color:var(--ink);}
+table.typetab td{padding:8px 14px;border-top:1px solid var(--line);color:var(--ink);}
+table.typetab td.tk{font-family:'Spline Sans Mono',monospace;font-weight:700;color:var(--blue-deep);white-space:nowrap;font-size:14.5px;}
+@media(max-width:760px){.lay-row{grid-template-columns:1fr !important;}.verdicts{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<button class="sidebar-toggle" aria-label="Abrir menú">☰</button>
+<div class="sidebar-backdrop"></div>
+<aside class="sidebar">
+  <span class="brand"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; CFGS DAM </span>
+  <span class="brand">Bases de datos</span>
+  <span class="brand-sub"> 1º DAM bilingüe</span>
+  <nav>
+
+    <a href="../index.html">Portal</a>
+    <a href="../modulo.html">Módulo</a>
+
+    <span class="group-label">Unidades de trabajo</span>
+    <div class="ut-group"><a href="../ut1/teoria.html">UT1</a>
+      <div class="ut-children">
+        <a href="../ut1/teoria.html">📖 Teoría</a>
+        <a href="../ut1/actividades.html">📝 Actividades</a>
+        <a href="../ut1/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut2/teoria.html">UT2</a>
+      <div class="ut-children">
+        <a href="../ut2/teoria.html">📖 Teoría</a>
+        <a href="../ut2/actividades.html">📝 Actividades</a>
+        <a href="../ut2/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut3/teoria.html">UT3</a>
+      <div class="ut-children">
+        <a href="../ut3/teoria.html">📖 Teoría</a>
+        <a href="../ut3/actividades.html">📝 Actividades</a>
+        <a href="../ut3/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut4/teoria.html">UT4</a>
+      <div class="ut-children">
+        <a href="../ut4/teoria.html">📖 Teoría</a>
+        <a href="../ut4/resumen.html">🎛️ Resumen</a>
+      </div></div><div class="ut-group"><a href="../ut5/teoria.html">UT5</a>
+      <div class="ut-children">
+        <a href="../ut5/teoria.html">📖 Teoría</a>
+        <a href="../ut5/resumen.html" class="active">🎛️ Resumen</a>
+      </div></div><a class="pending" title="Próximamente">UT6 · próximamente</a><a class="pending" title="Próximamente">UT7 · próximamente</a><a class="pending" title="Próximamente">UT8 · próximamente</a>
+  </nav>
+  <button type="button" class="theme-toggle" id="theme-toggle"><span id="theme-toggle-icon">☀️</span> <span id="theme-toggle-label">Modo claro</span></button>
+</aside>
+
+<div id="deck-app" data-lang="es">
+
+  <div class="toolbar">
+    <span class="toolbar-title">UT5 · <span data-i18n="es">Resumen de apoyo</span><span data-i18n="en">Teaching support summary</span></span>
+    <div class="toolbar-group">
+      <div class="lang-group" role="group" aria-label="Idioma / Language">
+        <button type="button" class="tb-btn active" id="btn-es" onclick="setLang('es')">ES</button>
+        <button type="button" class="tb-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+      <button type="button" class="tb-btn" id="btn-theme" onclick="toggleTheme()"><span id="theme-icon">🌙</span> <span id="theme-label"><span data-i18n="es">Modo oscuro</span><span data-i18n="en">Dark mode</span></span></button>
+      <button type="button" class="tb-btn" id="btn-fs" onclick="toggleFullscreen()">⛶ <span data-i18n="es">Pantalla completa</span><span data-i18n="en">Fullscreen</span></button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+
+<section class="slide slide-title" data-deco="title"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner title-slide"><span class="eyebrow"><span data-i18n="es">UT5 · BASES DE DATOS · 1º DAM BILINGÜE</span><span data-i18n="en">UNIT 5 · DATABASES · 1ST YEAR DAM BILINGUAL</span></span><h1 class="mega"><span data-i18n="es">Consultas<br>básicas</span><span data-i18n="en">Basic<br>queries</span></h1><p class="lede-lg"><span data-i18n="es">SELECT sobre una tabla: elegir columnas, ordenar, recortar, filtrar y calcular con funciones</span><span data-i18n="en">SELECT on a single table: choosing columns, sorting, trimming, filtering and calculating with functions</span></p><p class="byline">Marina Preciados Agapito</p></div></section>
+
+<section class="slide" data-deco="3"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">ÍNDICE</span><span data-i18n="en">CONTENTS</span></span><h2><span data-i18n="es">Lo que vamos a ver</span><span data-i18n="en">What we will cover</span></h2><ol class="index-list"><li><span class="ix-num">01</span><span class="ix-txt"><span data-i18n="es">La sentencia SELECT</span><span data-i18n="en">The SELECT statement</span></span></li><li><span class="ix-num">02</span><span class="ix-txt"><span data-i18n="es">La cláusula SELECT: columnas</span><span data-i18n="en">The SELECT clause: columns</span></span></li><li><span class="ix-num">03</span><span class="ix-txt"><span data-i18n="es">ORDER BY y LIMIT</span><span data-i18n="en">ORDER BY and LIMIT</span></span></li><li><span class="ix-num">04</span><span class="ix-txt"><span data-i18n="es">WHERE: filtrar filas</span><span data-i18n="en">WHERE: filtering rows</span></span></li><li><span class="ix-num">05</span><span class="ix-txt"><span data-i18n="es">BETWEEN, IN y LIKE</span><span data-i18n="en">BETWEEN, IN and LIKE</span></span></li><li><span class="ix-num">06</span><span class="ix-txt"><span data-i18n="es">El valor NULL</span><span data-i18n="en">The NULL value</span></span></li><li><span class="ix-num">07</span><span class="ix-txt"><span data-i18n="es">Funciones</span><span data-i18n="en">Functions</span></span></li><li><span class="ix-num">08</span><span class="ix-txt"><span data-i18n="es">Errores típicos</span><span data-i18n="en">Typical mistakes</span></span></li></ol></div></section>
+
+<section class="slide" data-deco="4"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">00 · EL CASO</span><span data-i18n="en">00 · THE CASE</span></span><h2><span data-i18n="es">Seguimos con Maratón</span><span data-i18n="en">We stay with Marathon</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="schema-box"><div data-i18n="es"><div class="sl"><b>PLAN</b>(<u>id</u>, nombre, precio_mensual, precio_anual)</div><div class="sl"><b>PRODUCTORA</b>(<u>id</u>, nombre, pais)</div><div class="sl"><b>USUARIO</b>(<u>id</u>, email, edad, idioma, <i class="fk">id_plan</i>)</div><div class="sl"><b>SERIE</b>(<u>id</u>, titulo, anio_estreno, genero, <i class="fk">id_productora</i>)</div><div class="sl"><b>PERFIL</b>(<u>id</u>, <i class="fk">id_usuario</i>, nombre, infantil)</div><div class="sl"><b>EPISODIO</b>(<u>id</u>, <i class="fk">id_serie</i>, temporada, numero, titulo, duracion_min)</div><div class="sl"><b>VALORACION</b>(<u><i class="fk">id_perfil</i></u>, <u><i class="fk">id_serie</i></u>, puntuacion, fecha)</div></div><div data-i18n="en"><div class="sl"><b>PLAN</b>(<u>id</u>, name, monthly_price, yearly_price)</div><div class="sl"><b>STUDIO</b>(<u>id</u>, name, country)</div><div class="sl"><b>MEMBER</b>(<u>id</u>, email, age, language, <i class="fk">id_plan</i>)</div><div class="sl"><b>SERIES</b>(<u>id</u>, title, release_year, genre, <i class="fk">id_studio</i>)</div><div class="sl"><b>PROFILE</b>(<u>id</u>, <i class="fk">id_member</i>, name, kids)</div><div class="sl"><b>EPISODE</b>(<u>id</u>, <i class="fk">id_series</i>, season, episode_number, title, duration_min)</div><div class="sl"><b>RATING</b>(<u><i class="fk">id_profile</i></u>, <u><i class="fk">id_series</i></u>, score, rated_on)</div></div><div class="sleg"><span data-i18n="es">subrayado = clave primaria · cursiva = clave ajena</span><span data-i18n="en">underlined = primary key · italic = foreign key</span></div></div><div class="lay-col"><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">7 filas</div><table class="rel"><thead><tr><th>id</th><th>titulo</th><th>anio_estreno</th><th>genero</th><th>id_productora</th></tr></thead><tbody><tr><td>1</td><td>Noche en el faro</td><td>2024</td><td>drama</td><td>1</td></tr><tr><td>2</td><td>Algoritmo rojo</td><td>2025</td><td>terror</td><td>2</td></tr><tr><td>3</td><td>Cinco domingos</td><td>2023</td><td>comedia</td><td>3</td></tr><tr><td>4</td><td>La última marea</td><td>2022</td><td>drama</td><td>4</td></tr><tr><td>5</td><td>Sótano 13</td><td>2024</td><td>terror</td><td>1</td></tr><tr><td>6</td><td>Vecinos imposibles</td><td>2021</td><td>comedia</td><td>3</td></tr><tr><td>7</td><td>Hilo de plata</td><td>2025</td><td>drama</td><td><span class="null">NULL</span></td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">7 rows</div><table class="rel"><thead><tr><th>id</th><th>title</th><th>release_year</th><th>genre</th><th>id_studio</th></tr></thead><tbody><tr><td>1</td><td>Night at the Lighthouse</td><td>2024</td><td>drama</td><td>1</td></tr><tr><td>2</td><td>Red Algorithm</td><td>2025</td><td>horror</td><td>2</td></tr><tr><td>3</td><td>Five Sundays</td><td>2023</td><td>comedy</td><td>3</td></tr><tr><td>4</td><td>The Last Tide</td><td>2022</td><td>drama</td><td>4</td></tr><tr><td>5</td><td>Basement 13</td><td>2024</td><td>horror</td><td>1</td></tr><tr><td>6</td><td>Impossible Neighbours</td><td>2021</td><td>comedy</td><td>3</td></tr><tr><td>7</td><td>Silver Thread</td><td>2025</td><td>drama</td><td><span class="null">NULL</span></td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es">Las consultas de esta unidad usan <strong>una sola tabla</strong> cada vez. Juntar tablas (JOIN) llega en la UT6.</span><span data-i18n="en">The queries in this unit use <strong>one table</strong> at a time. Joining tables (JOIN) comes in UT6.</span></p></div></section>
+
+<section class="slide" data-deco="4"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">01 · LA SENTENCIA SELECT</span><span data-i18n="en">01 · THE SELECT STATEMENT</span></span><h2><span data-i18n="es">Una consulta, cinco cláusulas</span><span data-i18n="en">One query, five clauses</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm" style="font-size:17px"><span class="sk">SELECT</span> columnas
+<span class="sk">FROM</span>   tabla
+[<span class="sk">WHERE</span>  condición]
+[<span class="sk">ORDER</span> <span class="sk">BY</span> columnas]
+[<span class="sk">LIMIT</span>  n [<span class="sk">OFFSET</span> m]];</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:17px"><span class="sk">SELECT</span> columnas
+<span class="sk">FROM</span>   tabla
+[<span class="sk">WHERE</span>  condición]
+[<span class="sk">ORDER</span> <span class="sk">BY</span> columnas]
+[<span class="sk">LIMIT</span>  n [<span class="sk">OFFSET</span> m]];</pre></div></div><div class="lay-col"><div class="cards cards-2"><div class="card hl"><span class="tag"><span data-i18n="es">OBLIGATORIAS</span><span data-i18n="en">REQUIRED</span></span><h4><span data-i18n="es">SELECT + FROM</span><span data-i18n="en">SELECT + FROM</span></h4><p><span data-i18n="es">Qué columnas y de qué tabla.</span><span data-i18n="en">Which columns and from which table.</span></p></div><div class="card "><span class="tag"><span data-i18n="es">OPCIONALES</span><span data-i18n="en">OPTIONAL</span></span><h4><span data-i18n="es">WHERE · ORDER BY · LIMIT</span><span data-i18n="en">WHERE · ORDER BY · LIMIT</span></h4><p><span data-i18n="es">Siempre en este orden.</span><span data-i18n="en">Always in this order.</span></p></div></div></div></div><p class="note"><span data-i18n="es">Una consulta <strong>no modifica nada</strong>: devuelve otra tabla (el resultado).</span><span data-i18n="en">A query <strong>changes nothing</strong>: it returns another table (the result).</span></p></div></section>
+
+<section class="slide" data-deco="5"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">01 · LA SENTENCIA SELECT</span><span data-i18n="en">01 · THE SELECT STATEMENT</span></span><h2><span data-i18n="es">Se escribe de un modo, se ejecuta de otro</span><span data-i18n="en">Written one way, executed another</span></h2><div class="chain"><div class="chain-step"><span class="chain-tag">1 · FROM</span><p><span data-i18n="es">De qué tabla</span><span data-i18n="en">Which table</span></p></div><span class="chain-arrow">→</span><div class="chain-step"><span class="chain-tag">2 · WHERE</span><p><span data-i18n="es">Qué filas pasan</span><span data-i18n="en">Which rows pass</span></p></div><span class="chain-arrow">→</span><div class="chain-step on"><span class="chain-tag">3 · SELECT</span><p><span data-i18n="es">Qué columnas salen</span><span data-i18n="en">Which columns come out</span></p></div><span class="chain-arrow">→</span><div class="chain-step"><span class="chain-tag">4 · ORDER BY</span><p><span data-i18n="es">En qué orden</span><span data-i18n="en">In what order</span></p></div><span class="chain-arrow">→</span><div class="chain-step"><span class="chain-tag">5 · LIMIT</span><p><span data-i18n="es">Cuántas filas</span><span data-i18n="en">How many rows</span></p></div></div><p class="note"><span data-i18n="es">Por eso un <strong>alias</strong> (se crea en el paso 3) funciona en <code>ORDER BY</code> (paso 4) pero <strong>no en</strong> <code>WHERE</code> (paso 2).</span><span data-i18n="en">That is why an <strong>alias</strong> (created in step 3) works in <code>ORDER BY</code> (step 4) but <strong>not in</strong> <code>WHERE</code> (step 2).</span></p></div></section>
+
+<section class="slide" data-deco="6"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">02 · LA CLÁUSULA SELECT</span><span data-i18n="en">02 · THE SELECT CLAUSE</span></span><h2><span data-i18n="es">Elegir columnas</span><span data-i18n="en">Choosing columns</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, anio_estreno
+<span class="sk">FROM</span> serie;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, release_year
+<span class="sk">FROM</span> series;</pre></div></div><div class="lay-col"><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">7 filas</div><table class="rel"><thead><tr><th>titulo</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>2024</td></tr><tr><td>Algoritmo rojo</td><td>2025</td></tr><tr><td>Cinco domingos</td><td>2023</td></tr><tr><td>La última marea</td><td>2022</td></tr><tr><td>Sótano 13</td><td>2024</td></tr><tr><td>Vecinos imposibles</td><td>2021</td></tr><tr><td>Hilo de plata</td><td>2025</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">7 rows</div><table class="rel"><thead><tr><th>title</th><th>release_year</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>2024</td></tr><tr><td>Red Algorithm</td><td>2025</td></tr><tr><td>Five Sundays</td><td>2023</td></tr><tr><td>The Last Tide</td><td>2022</td></tr><tr><td>Basement 13</td><td>2024</td></tr><tr><td>Impossible Neighbours</td><td>2021</td></tr><tr><td>Silver Thread</td><td>2025</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>SELECT *</code> trae todas las columnas; una lista las trae en el orden que escribas. En código real, mejor listarlas.</span><span data-i18n="en"><code>SELECT *</code> returns every column; a list returns them in the order you write. In real code, better to list them.</span></p></div></section>
+
+<section class="slide" data-deco="2"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">02 · LA CLÁUSULA SELECT</span><span data-i18n="en">02 · THE SELECT CLAUSE</span></span><h2><span data-i18n="es">Columnas calculadas y alias</span><span data-i18n="en">Calculated columns and aliases</span></h2><div class="lay-row" style="grid-template-columns:1.15fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> nombre, precio_mensual, precio_mensual * <span class="sn">12</span> <span class="sk">AS</span> coste_12_meses
+<span class="sk">FROM</span> plan;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> name, monthly_price, monthly_price * <span class="sn">12</span> <span class="sk">AS</span> cost_12_months
+<span class="sk">FROM</span> plan;</pre></div></div><div class="lay-col"><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">4 filas</div><table class="rel"><thead><tr><th>nombre</th><th>precio_mensual</th><th>coste_12_meses</th></tr></thead><tbody><tr><td>Gratuito</td><td>0.00</td><td>0.00</td></tr><tr><td>Básico</td><td>7.99</td><td>95.88</td></tr><tr><td>Premium</td><td>12.99</td><td>155.88</td></tr><tr><td>Familiar</td><td>17.99</td><td>215.88</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">4 rows</div><table class="rel"><thead><tr><th>name</th><th>monthly_price</th><th>cost_12_months</th></tr></thead><tbody><tr><td>Free</td><td>0.00</td><td>0.00</td></tr><tr><td>Basic</td><td>7.99</td><td>95.88</td></tr><tr><td>Premium</td><td>12.99</td><td>155.88</td></tr><tr><td>Family</td><td>17.99</td><td>215.88</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>AS</code> da nombre a la columna del resultado. Con espacios o tildes va entre comillas simples.</span><span data-i18n="en"><code>AS</code> names the result column. With spaces or accents it goes in single quotes.</span></p></div></section>
+
+<section class="slide" data-deco="3"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">02 · LA CLÁUSULA SELECT</span><span data-i18n="en">02 · THE SELECT CLAUSE</span></span><h2><span data-i18n="es">DISTINCT: sin filas repetidas</span><span data-i18n="en">DISTINCT: no repeated rows</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> genero
+<span class="sk">FROM</span> serie;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> genre
+<span class="sk">FROM</span> series;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">7 filas</div><table class="rel"><thead><tr><th>genero</th></tr></thead><tbody><tr><td>drama</td></tr><tr><td>terror</td></tr><tr><td>comedia</td></tr><tr><td>drama</td></tr><tr><td>terror</td></tr><tr><td>comedia</td></tr><tr><td>drama</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">7 rows</div><table class="rel"><thead><tr><th>genre</th></tr></thead><tbody><tr><td>drama</td></tr><tr><td>horror</td></tr><tr><td>comedy</td></tr><tr><td>drama</td></tr><tr><td>horror</td></tr><tr><td>comedy</td></tr><tr><td>drama</td></tr></tbody></table></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> <span class="sk">DISTINCT</span> genero
+<span class="sk">FROM</span> serie;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> <span class="sk">DISTINCT</span> genre
+<span class="sk">FROM</span> series;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">3 filas</div><table class="rel"><thead><tr><th>genero</th></tr></thead><tbody><tr><td>drama</td></tr><tr><td>terror</td></tr><tr><td>comedia</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">3 rows</div><table class="rel"><thead><tr><th>genre</th></tr></thead><tbody><tr><td>drama</td></tr><tr><td>horror</td></tr><tr><td>comedy</td></tr></tbody></table></div></div></div></div></div></section>
+
+<section class="slide" data-deco="4"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">02 · LA CLÁUSULA SELECT</span><span data-i18n="en">02 · THE SELECT CLAUSE</span></span><h2><span data-i18n="es">CONCAT contra CONCAT_WS</span><span data-i18n="en">CONCAT versus CONCAT_WS</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> titulo,
+       <span class="st">CONCAT</span>(titulo, <span class="ss">&#x27; · &#x27;</span>, id_productora)    <span class="sk">AS</span> con_concat,
+       <span class="st">CONCAT_WS</span>(<span class="ss">&#x27; · &#x27;</span>, titulo, id_productora) <span class="sk">AS</span> con_concat_ws
+<span class="sk">FROM</span> serie;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> title,
+       <span class="st">CONCAT</span>(title, <span class="ss">&#x27; · &#x27;</span>, id_studio)    <span class="sk">AS</span> with_concat,
+       <span class="st">CONCAT_WS</span>(<span class="ss">&#x27; · &#x27;</span>, title, id_studio) <span class="sk">AS</span> with_concat_ws
+<span class="sk">FROM</span> series;</pre></div></div><div class="lay-col"><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">7 filas</div><table class="rel"><thead><tr><th>titulo</th><th>con_concat</th><th>con_concat_ws</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>Noche en el faro · 1</td><td>Noche en el faro · 1</td></tr><tr><td>Algoritmo rojo</td><td>Algoritmo rojo · 2</td><td>Algoritmo rojo · 2</td></tr><tr><td>Cinco domingos</td><td>Cinco domingos · 3</td><td>Cinco domingos · 3</td></tr><tr><td>La última marea</td><td>La última marea · 4</td><td>La última marea · 4</td></tr><tr><td>Sótano 13</td><td>Sótano 13 · 1</td><td>Sótano 13 · 1</td></tr><tr><td>Vecinos imposibles</td><td>Vecinos imposibles · 3</td><td>Vecinos imposibles · 3</td></tr><tr><td>Hilo de plata</td><td><span class="null">NULL</span></td><td>Hilo de plata</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">7 rows</div><table class="rel"><thead><tr><th>title</th><th>with_concat</th><th>with_concat_ws</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>Night at the Lighthouse · 1</td><td>Night at the Lighthouse · 1</td></tr><tr><td>Red Algorithm</td><td>Red Algorithm · 2</td><td>Red Algorithm · 2</td></tr><tr><td>Five Sundays</td><td>Five Sundays · 3</td><td>Five Sundays · 3</td></tr><tr><td>The Last Tide</td><td>The Last Tide · 4</td><td>The Last Tide · 4</td></tr><tr><td>Basement 13</td><td>Basement 13 · 1</td><td>Basement 13 · 1</td></tr><tr><td>Impossible Neighbours</td><td>Impossible Neighbours · 3</td><td>Impossible Neighbours · 3</td></tr><tr><td>Silver Thread</td><td><span class="null">NULL</span></td><td>Silver Thread</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es">Un solo <code>NULL</code> hace que <code>CONCAT</code> devuelva <code>NULL</code>. <code>CONCAT_WS</code> lo salta.</span><span data-i18n="en">A single <code>NULL</code> makes <code>CONCAT</code> return <code>NULL</code>. <code>CONCAT_WS</code> skips it.</span></p></div></section>
+
+<section class="slide" data-deco="activity"><div class="deco-corner deco-a deco-activity"></div><div class="slide-inner activity-inner"><span class="activity-badge">?</span><span class="eyebrow"><span data-i18n="es">ACTIVIDAD INDIVIDUAL</span><span data-i18n="en">INDIVIDUAL ACTIVITY</span></span><h2><span data-i18n="es">Escribe la consulta</span><span data-i18n="en">Write the query</span></h2><div class="kv" style="grid-template-columns:1fr"><div class="kv-row"><span class="kv-k"><span data-i18n="es">1</span><span data-i18n="en">1</span></span><span class="kv-v"><span data-i18n="es">Los títulos de las series, sin repetir ninguno de los géneros.</span><span data-i18n="en">The series titles, plus each genre only once.</span></span></div><div class="kv-row"><span class="kv-k"><span data-i18n="es">2</span><span data-i18n="en">2</span></span><span class="kv-v"><span data-i18n="es">El nombre de cada plan y su precio mensual con un 21 % de IVA, con alias <code>con_iva</code>.</span><span data-i18n="en">The name of each plan and its monthly price with 21 % VAT, aliased <code>with_vat</code>.</span></span></div><div class="kv-row"><span class="kv-k"><span data-i18n="es">3</span><span data-i18n="en">3</span></span><span class="kv-v"><span data-i18n="es">Una columna <code>ficha</code> con el formato «Sótano 13 (2024)».</span><span data-i18n="en">A <code>card</code> column in the format “Basement 13 (2024)”.</span></span></div></div><p class="note"><span data-i18n="es">Pista: en la 1, ¿puede <code>DISTINCT</code> aplicarse a una sola columna de dos?</span><span data-i18n="en">Hint: in 1, can <code>DISTINCT</code> apply to just one of two columns?</span></p></div></section>
+
+<section class="slide" data-deco="solucion"><div class="deco-corner deco-a deco-activity"></div><div class="slide-inner activity-inner"><span class="solution-badge">✓</span><span class="eyebrow"><span data-i18n="es">SOLUCIÓN</span><span data-i18n="en">SOLUTION</span></span><h2><span data-i18n="es">Una trampa y dos cálculos</span><span data-i18n="en">One trap and two calculations</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr 1fr"><div class="lay-col"><span class="col-h">1</span><div data-i18n="es"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> <span class="sk">DISTINCT</span> genero
+<span class="sk">FROM</span> serie;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> <span class="sk">DISTINCT</span> genre
+<span class="sk">FROM</span> series;</pre></div></div><div class="lay-col"><span class="col-h">2</span><div data-i18n="es"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> nombre,
+  precio_mensual * <span class="sn">1.21</span>
+    <span class="sk">AS</span> con_iva
+<span class="sk">FROM</span> plan;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> name,
+  monthly_price * <span class="sn">1.21</span>
+    <span class="sk">AS</span> with_vat
+<span class="sk">FROM</span> plan;</pre></div></div><div class="lay-col"><span class="col-h">3</span><div data-i18n="es"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> <span class="st">CONCAT</span>(titulo, <span class="ss">&#x27; (&#x27;</span>,
+  anio_estreno, <span class="ss">&#x27;)&#x27;</span>) <span class="sk">AS</span> ficha
+<span class="sk">FROM</span> serie;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> <span class="st">CONCAT</span>(title, <span class="ss">&#x27; (&#x27;</span>,
+  release_year, <span class="ss">&#x27;)&#x27;</span>) <span class="sk">AS</span> card
+<span class="sk">FROM</span> series;</pre></div></div></div><p class="note"><span data-i18n="es">En la 1 no se pueden pedir los títulos <em>y</em> los géneros sin repetir: <code>DISTINCT</code> afecta a <strong>toda la fila</strong>.</span><span data-i18n="en">In 1 you cannot ask for titles <em>and</em> genres without repeats: <code>DISTINCT</code> affects the <strong>whole row</strong>.</span></p></div></section>
+
+<section class="slide" data-deco="4"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">03 · ORDER BY Y LIMIT</span><span data-i18n="en">03 · ORDER BY AND LIMIT</span></span><h2><span data-i18n="es">ORDER BY: varias columnas</span><span data-i18n="en">ORDER BY: several columns</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm" style="font-size:15px"><span class="sk">SELECT</span> titulo, genero, anio_estreno
+<span class="sk">FROM</span> serie
+<span class="sk">ORDER</span> <span class="sk">BY</span> genero, anio_estreno <span class="sk">DESC</span>;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:15px"><span class="sk">SELECT</span> title, genre, release_year
+<span class="sk">FROM</span> series
+<span class="sk">ORDER</span> <span class="sk">BY</span> genre, release_year <span class="sk">DESC</span>;</pre></div></div><div class="lay-col"><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">7 filas</div><table class="rel"><thead><tr><th>titulo</th><th>genero</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Hilo de plata</td><td>drama</td><td>2025</td></tr><tr><td>Noche en el faro</td><td>drama</td><td>2024</td></tr><tr><td>La última marea</td><td>drama</td><td>2022</td></tr><tr><td>Cinco domingos</td><td>comedia</td><td>2023</td></tr><tr><td>Vecinos imposibles</td><td>comedia</td><td>2021</td></tr><tr><td>Algoritmo rojo</td><td>terror</td><td>2025</td></tr><tr><td>Sótano 13</td><td>terror</td><td>2024</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">7 rows</div><table class="rel"><thead><tr><th>title</th><th>genre</th><th>release_year</th></tr></thead><tbody><tr><td>Silver Thread</td><td>drama</td><td>2025</td></tr><tr><td>Night at the Lighthouse</td><td>drama</td><td>2024</td></tr><tr><td>The Last Tide</td><td>drama</td><td>2022</td></tr><tr><td>Five Sundays</td><td>comedy</td><td>2023</td></tr><tr><td>Impossible Neighbours</td><td>comedy</td><td>2021</td></tr><tr><td>Red Algorithm</td><td>horror</td><td>2025</td></tr><tr><td>Basement 13</td><td>horror</td><td>2024</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es">Ascendente por defecto; <code>DESC</code> invierte. La segunda columna <strong>desempata</strong>. Sin <code>ORDER BY</code> no hay orden garantizado.</span><span data-i18n="en">Ascending by default; <code>DESC</code> reverses it. The second column <strong>breaks ties</strong>. Without <code>ORDER BY</code> there is no guaranteed order.</span></p></div></section>
+
+<section class="slide" data-deco="5"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">03 · ORDER BY Y LIMIT</span><span data-i18n="en">03 · ORDER BY AND LIMIT</span></span><h2><span data-i18n="es">LIMIT y OFFSET: paginar</span><span data-i18n="en">LIMIT and OFFSET: paging</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> id, titulo, duracion_min
+<span class="sk">FROM</span> episodio
+<span class="sk">ORDER</span> <span class="sk">BY</span> id
+<span class="sk">LIMIT</span> <span class="sn">5</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> id, title, duration_min
+<span class="sk">FROM</span> episode
+<span class="sk">ORDER</span> <span class="sk">BY</span> id
+<span class="sk">LIMIT</span> <span class="sn">5</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">5 filas</div><table class="rel"><thead><tr><th>id</th><th>titulo</th><th>duracion_min</th></tr></thead><tbody><tr><td>1</td><td>La llegada</td><td>52</td></tr><tr><td>2</td><td>Luz apagada</td><td>48</td></tr><tr><td>3</td><td>El guardián</td><td>55</td></tr><tr><td>4</td><td>Marea baja</td><td>50</td></tr><tr><td>5</td><td>Compilando</td><td>44</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">5 rows</div><table class="rel"><thead><tr><th>id</th><th>title</th><th>duration_min</th></tr></thead><tbody><tr><td>1</td><td>The Arrival</td><td>52</td></tr><tr><td>2</td><td>Lights Out</td><td>48</td></tr><tr><td>3</td><td>The Keeper</td><td>55</td></tr><tr><td>4</td><td>Low Tide</td><td>50</td></tr><tr><td>5</td><td>Compiling</td><td>44</td></tr></tbody></table></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> id, titulo, duracion_min
+<span class="sk">FROM</span> episodio
+<span class="sk">ORDER</span> <span class="sk">BY</span> id
+<span class="sk">LIMIT</span> <span class="sn">5</span> <span class="sk">OFFSET</span> <span class="sn">5</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> id, title, duration_min
+<span class="sk">FROM</span> episode
+<span class="sk">ORDER</span> <span class="sk">BY</span> id
+<span class="sk">LIMIT</span> <span class="sn">5</span> <span class="sk">OFFSET</span> <span class="sn">5</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">5 filas</div><table class="rel"><thead><tr><th>id</th><th>titulo</th><th>duracion_min</th></tr></thead><tbody><tr><td>6</td><td>Error 404</td><td>47</td></tr><tr><td>7</td><td>Primer domingo</td><td>28</td></tr><tr><td>8</td><td>Segundo domingo</td><td>27</td></tr><tr><td>9</td><td>Tercer domingo</td><td>29</td></tr><tr><td>10</td><td>Pleamar</td><td>58</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">5 rows</div><table class="rel"><thead><tr><th>id</th><th>title</th><th>duration_min</th></tr></thead><tbody><tr><td>6</td><td>Error 404</td><td>47</td></tr><tr><td>7</td><td>First Sunday</td><td>28</td></tr><tr><td>8</td><td>Second Sunday</td><td>27</td></tr><tr><td>9</td><td>Third Sunday</td><td>29</td></tr><tr><td>10</td><td>High Tide</td><td>58</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>OFFSET = (página − 1) × tamaño</code>. Para «los n mejores»: <code>ORDER BY … DESC LIMIT n</code>.</span><span data-i18n="en"><code>OFFSET = (page − 1) × size</code>. For “the top n”: <code>ORDER BY … DESC LIMIT n</code>.</span></p></div></section>
+
+<section class="slide" data-deco="6"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">04 · WHERE</span><span data-i18n="en">04 · WHERE</span></span><h2><span data-i18n="es">WHERE: solo pasan las filas verdaderas</span><span data-i18n="en">WHERE: only true rows get through</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div class="kv" style="grid-template-columns:1fr"><div class="kv-row"><span class="kv-k"><span data-i18n="es">=  <>  !=</span><span data-i18n="en">=  <>  !=</span></span><span class="kv-v"><span data-i18n="es">igual · distinto</span><span data-i18n="en">equal · different</span></span></div><div class="kv-row"><span class="kv-k"><span data-i18n="es"><  >  <=  >=</span><span data-i18n="en"><  >  <=  >=</span></span><span class="kv-v"><span data-i18n="es">menor · mayor (o igual)</span><span data-i18n="en">less · greater (or equal)</span></span></div><div class="kv-row"><span class="kv-k"><span data-i18n="es">AND</span><span data-i18n="en">AND</span></span><span class="kv-v"><span data-i18n="es">se cumplen las dos</span><span data-i18n="en">both hold</span></span></div><div class="kv-row"><span class="kv-k"><span data-i18n="es">OR</span><span data-i18n="en">OR</span></span><span class="kv-v"><span data-i18n="es">al menos una</span><span data-i18n="en">at least one</span></span></div><div class="kv-row"><span class="kv-k"><span data-i18n="es">NOT</span><span data-i18n="en">NOT</span></span><span class="kv-v"><span data-i18n="es">niega la condición</span><span data-i18n="en">negates the condition</span></span></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, genero, anio_estreno
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> genero = <span class="ss">&#x27;drama&#x27;</span> <span class="sk">AND</span> anio_estreno &gt;= <span class="sn">2024</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, genre, release_year
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> genre = <span class="ss">&#x27;drama&#x27;</span> <span class="sk">AND</span> release_year &gt;= <span class="sn">2024</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">2 filas</div><table class="rel"><thead><tr><th>titulo</th><th>genero</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>drama</td><td>2024</td></tr><tr><td>Hilo de plata</td><td>drama</td><td>2025</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">2 rows</div><table class="rel"><thead><tr><th>title</th><th>genre</th><th>release_year</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>drama</td><td>2024</td></tr><tr><td>Silver Thread</td><td>drama</td><td>2025</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es">Números sin comillas; textos y fechas (<code>'AAAA-MM-DD'</code>) entre comillas simples.</span><span data-i18n="en">Numbers without quotes; text and dates (<code>'YYYY-MM-DD'</code>) in single quotes.</span></p></div></section>
+
+<section class="slide" data-deco="2"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">04 · WHERE</span><span data-i18n="en">04 · WHERE</span></span><h2><span data-i18n="es">AND manda más que OR</span><span data-i18n="en">AND outranks OR</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><span class="col-h"><span data-i18n="es">Sin paréntesis</span><span data-i18n="en">No parentheses</span></span><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, genero, anio_estreno
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> genero = <span class="ss">&#x27;drama&#x27;</span> <span class="sk">OR</span> genero = <span class="ss">&#x27;terror&#x27;</span> <span class="sk">AND</span> anio_estreno &gt;= <span class="sn">2025</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, genre, release_year
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> genre = <span class="ss">&#x27;drama&#x27;</span> <span class="sk">OR</span> genre = <span class="ss">&#x27;horror&#x27;</span> <span class="sk">AND</span> release_year &gt;= <span class="sn">2025</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">4 filas</div><table class="rel"><thead><tr><th>titulo</th><th>genero</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>drama</td><td>2024</td></tr><tr><td>Algoritmo rojo</td><td>terror</td><td>2025</td></tr><tr><td>La última marea</td><td>drama</td><td>2022</td></tr><tr><td>Hilo de plata</td><td>drama</td><td>2025</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">4 rows</div><table class="rel"><thead><tr><th>title</th><th>genre</th><th>release_year</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>drama</td><td>2024</td></tr><tr><td>Red Algorithm</td><td>horror</td><td>2025</td></tr><tr><td>The Last Tide</td><td>drama</td><td>2022</td></tr><tr><td>Silver Thread</td><td>drama</td><td>2025</td></tr></tbody></table></div></div></div><div class="lay-col"><span class="col-h"><span data-i18n="es">Con paréntesis</span><span data-i18n="en">With parentheses</span></span><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, genero, anio_estreno
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> (genero = <span class="ss">&#x27;drama&#x27;</span> <span class="sk">OR</span> genero = <span class="ss">&#x27;terror&#x27;</span>) <span class="sk">AND</span> anio_estreno &gt;= <span class="sn">2025</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, genre, release_year
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> (genre = <span class="ss">&#x27;drama&#x27;</span> <span class="sk">OR</span> genre = <span class="ss">&#x27;horror&#x27;</span>) <span class="sk">AND</span> release_year &gt;= <span class="sn">2025</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">2 filas</div><table class="rel"><thead><tr><th>titulo</th><th>genero</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Algoritmo rojo</td><td>terror</td><td>2025</td></tr><tr><td>Hilo de plata</td><td>drama</td><td>2025</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">2 rows</div><table class="rel"><thead><tr><th>title</th><th>genre</th><th>release_year</th></tr></thead><tbody><tr><td>Red Algorithm</td><td>horror</td><td>2025</td></tr><tr><td>Silver Thread</td><td>drama</td><td>2025</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es">A la izquierda se evalúa <code>genero = 'drama' OR (genero = 'terror' AND …)</code>. Si mezclas <code>AND</code> y <code>OR</code>, paréntesis.</span><span data-i18n="en">On the left it is evaluated as <code>genre = 'drama' OR (genre = 'horror' AND …)</code>. If you mix <code>AND</code> and <code>OR</code>, use parentheses.</span></p></div></section>
+
+<section class="slide" data-deco="3"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">05 · BETWEEN, IN Y LIKE</span><span data-i18n="en">05 · BETWEEN, IN AND LIKE</span></span><h2><span data-i18n="es">BETWEEN e IN</span><span data-i18n="en">BETWEEN and IN</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, anio_estreno
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> anio_estreno <span class="sk">BETWEEN</span> <span class="sn">2022</span> <span class="sk">AND</span> <span class="sn">2024</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, release_year
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> release_year <span class="sk">BETWEEN</span> <span class="sn">2022</span> <span class="sk">AND</span> <span class="sn">2024</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">4 filas</div><table class="rel"><thead><tr><th>titulo</th><th>anio_estreno</th></tr></thead><tbody><tr><td>Noche en el faro</td><td>2024</td></tr><tr><td>Cinco domingos</td><td>2023</td></tr><tr><td>La última marea</td><td>2022</td></tr><tr><td>Sótano 13</td><td>2024</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">4 rows</div><table class="rel"><thead><tr><th>title</th><th>release_year</th></tr></thead><tbody><tr><td>Night at the Lighthouse</td><td>2024</td></tr><tr><td>Five Sundays</td><td>2023</td></tr><tr><td>The Last Tide</td><td>2022</td></tr><tr><td>Basement 13</td><td>2024</td></tr></tbody></table></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> email, idioma
+<span class="sk">FROM</span> usuario
+<span class="sk">WHERE</span> idioma <span class="sk">IN</span> (<span class="ss">&#x27;en&#x27;</span>, <span class="ss">&#x27;fr&#x27;</span>, <span class="ss">&#x27;pt&#x27;</span>);</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> email, language
+<span class="sk">FROM</span> member
+<span class="sk">WHERE</span> language <span class="sk">IN</span> (<span class="ss">&#x27;en&#x27;</span>, <span class="ss">&#x27;fr&#x27;</span>, <span class="ss">&#x27;pt&#x27;</span>);</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">3 filas</div><table class="rel"><thead><tr><th>email</th><th>idioma</th></tr></thead><tbody><tr><td>marta.silva@correo.test</td><td>pt</td></tr><tr><td>john.smith@correo.test</td><td>en</td></tr><tr><td>lucie.martin@correo.test</td><td>fr</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">3 rows</div><table class="rel"><thead><tr><th>email</th><th>language</th></tr></thead><tbody><tr><td>marta.silva@correo.test</td><td>pt</td></tr><tr><td>john.smith@correo.test</td><td>en</td></tr><tr><td>lucie.martin@correo.test</td><td>fr</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>BETWEEN</code> incluye <strong>los dos extremos</strong>. <code>IN</code> sustituye una cadena de <code>OR</code>.</span><span data-i18n="en"><code>BETWEEN</code> includes <strong>both ends</strong>. <code>IN</code> replaces a chain of <code>OR</code>s.</span></p></div></section>
+
+<section class="slide" data-deco="4"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">05 · BETWEEN, IN Y LIKE</span><span data-i18n="en">05 · BETWEEN, IN AND LIKE</span></span><h2><span data-i18n="es">LIKE: buscar patrones</span><span data-i18n="en">LIKE: searching for patterns</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div class="cards cards-2"><div class="card hl"><span class="tag"><span data-i18n="es">%</span><span data-i18n="en">%</span></span><h4><span data-i18n="es">Cualquier cantidad</span><span data-i18n="en">Any amount</span></h4><p><span data-i18n="es">De cero a muchos caracteres.</span><span data-i18n="en">From zero to many characters.</span></p></div><div class="card hl"><span class="tag"><span data-i18n="es">_</span><span data-i18n="en">_</span></span><h4><span data-i18n="es">Exactamente uno</span><span data-i18n="en">Exactly one</span></h4><p><span data-i18n="es">Un carácter, ni más ni menos.</span><span data-i18n="en">One character, no more, no less.</span></p></div></div><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> titulo <span class="sk">LIKE</span> <span class="ss">&#x27;%domingo%&#x27;</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> title <span class="sk">LIKE</span> <span class="ss">&#x27;%Sunday%&#x27;</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">1 fila</div><table class="rel"><thead><tr><th>titulo</th></tr></thead><tbody><tr><td>Cinco domingos</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">1 row</div><table class="rel"><thead><tr><th>title</th></tr></thead><tbody><tr><td>Five Sundays</td></tr></tbody></table></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> titulo = <span class="ss">&#x27;La%&#x27;</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> title = <span class="ss">&#x27;The%&#x27;</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">0 filas</div><table class="rel"><thead><tr><th>&nbsp;</th></tr></thead><tbody><tr><td colspan="1" class="null">∅</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">0 rows</div><table class="rel"><thead><tr><th>&nbsp;</th></tr></thead><tbody><tr><td colspan="1" class="null">∅</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es">Con <code>=</code> el <code>%</code> es un carácter normal: para patrones, <code>LIKE</code>.</span><span data-i18n="en">With <code>=</code> the <code>%</code> is an ordinary character: for patterns, use <code>LIKE</code>.</span></p></div></section>
+
+<section class="slide" data-deco="5"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">06 · EL VALOR NULL</span><span data-i18n="en">06 · THE NULL VALUE</span></span><h2><span data-i18n="es">NULL no se compara con =</span><span data-i18n="en">NULL is not compared with =</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><span class="col-h"><span data-i18n="es">Mal</span><span data-i18n="en">Wrong</span></span><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> id_productora = <span class="sk">NULL</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> id_studio = <span class="sk">NULL</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">0 filas</div><table class="rel"><thead><tr><th>&nbsp;</th></tr></thead><tbody><tr><td colspan="1" class="null">∅</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">0 rows</div><table class="rel"><thead><tr><th>&nbsp;</th></tr></thead><tbody><tr><td colspan="1" class="null">∅</td></tr></tbody></table></div></div></div><div class="lay-col"><span class="col-h"><span data-i18n="es">Bien</span><span data-i18n="en">Right</span></span><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, id_productora
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> id_productora <span class="sk">IS</span> <span class="sk">NULL</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, id_studio
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> id_studio <span class="sk">IS</span> <span class="sk">NULL</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">1 fila</div><table class="rel"><thead><tr><th>titulo</th><th>id_productora</th></tr></thead><tbody><tr><td>Hilo de plata</td><td><span class="null">NULL</span></td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">1 row</div><table class="rel"><thead><tr><th>title</th><th>id_studio</th></tr></thead><tbody><tr><td>Silver Thread</td><td><span class="null">NULL</span></td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>NULL</code> es «valor desconocido»: <code>= NULL</code> nunca da verdadero. Se pregunta con <code>IS NULL</code> / <code>IS NOT NULL</code>.</span><span data-i18n="en"><code>NULL</code> means “unknown value”: <code>= NULL</code> is never true. Ask with <code>IS NULL</code> / <code>IS NOT NULL</code>.</span></p></div></section>
+
+<section class="slide" data-deco="6"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">06 · EL VALOR NULL</span><span data-i18n="en">06 · THE NULL VALUE</span></span><h2><span data-i18n="es">Las filas que desaparecen</span><span data-i18n="en">The rows that vanish</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, id_productora
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> id_productora &lt;&gt; <span class="sn">1</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, id_studio
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> id_studio &lt;&gt; <span class="sn">1</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">4 filas</div><table class="rel"><thead><tr><th>titulo</th><th>id_productora</th></tr></thead><tbody><tr><td>Algoritmo rojo</td><td>2</td></tr><tr><td>Cinco domingos</td><td>3</td></tr><tr><td>La última marea</td><td>4</td></tr><tr><td>Vecinos imposibles</td><td>3</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">4 rows</div><table class="rel"><thead><tr><th>title</th><th>id_studio</th></tr></thead><tbody><tr><td>Red Algorithm</td><td>2</td></tr><tr><td>Five Sundays</td><td>3</td></tr><tr><td>The Last Tide</td><td>4</td></tr><tr><td>Impossible Neighbours</td><td>3</td></tr></tbody></table></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, id_productora
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> id_productora &lt;&gt; <span class="sn">1</span> <span class="sk">OR</span> id_productora <span class="sk">IS</span> <span class="sk">NULL</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, id_studio
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> id_studio &lt;&gt; <span class="sn">1</span> <span class="sk">OR</span> id_studio <span class="sk">IS</span> <span class="sk">NULL</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">5 filas</div><table class="rel"><thead><tr><th>titulo</th><th>id_productora</th></tr></thead><tbody><tr><td>Algoritmo rojo</td><td>2</td></tr><tr><td>Cinco domingos</td><td>3</td></tr><tr><td>La última marea</td><td>4</td></tr><tr><td>Vecinos imposibles</td><td>3</td></tr><tr><td>Hilo de plata</td><td><span class="null">NULL</span></td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">5 rows</div><table class="rel"><thead><tr><th>title</th><th>id_studio</th></tr></thead><tbody><tr><td>Red Algorithm</td><td>2</td></tr><tr><td>Five Sundays</td><td>3</td></tr><tr><td>The Last Tide</td><td>4</td></tr><tr><td>Impossible Neighbours</td><td>3</td></tr><tr><td>Silver Thread</td><td><span class="null">NULL</span></td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>&lt;&gt;</code> y <code>NOT IN</code> descartan las filas con <code>NULL</code> sin avisar. Si las quieres, añade <code>OR … IS NULL</code>.</span><span data-i18n="en"><code>&lt;&gt;</code> and <code>NOT IN</code> drop rows with <code>NULL</code> without warning. If you want them, add <code>OR … IS NULL</code>.</span></p></div></section>
+
+<section class="slide" data-deco="activity"><div class="deco-corner deco-a deco-activity"></div><div class="slide-inner activity-inner"><span class="activity-badge">?</span><span class="eyebrow"><span data-i18n="es">ACTIVIDAD INDIVIDUAL</span><span data-i18n="en">INDIVIDUAL ACTIVITY</span></span><h2><span data-i18n="es">¿Cuántas series devuelve?</span><span data-i18n="en">How many series does it return?</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm" style="font-size:15px"><span class="sk">SELECT</span> titulo
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> id_productora &lt;&gt; <span class="sn">1</span>;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:15px"><span class="sk">SELECT</span> title
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> id_studio &lt;&gt; <span class="sn">1</span>;</pre></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm" style="font-size:15px"><span class="sk">SELECT</span> titulo
+<span class="sk">FROM</span> serie
+<span class="sk">WHERE</span> genero = <span class="ss">&#x27;drama&#x27;</span>
+   <span class="sk">OR</span> genero = <span class="ss">&#x27;terror&#x27;</span>
+  <span class="sk">AND</span> anio_estreno &gt; <span class="sn">2024</span>;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:15px"><span class="sk">SELECT</span> title
+<span class="sk">FROM</span> series
+<span class="sk">WHERE</span> genre = <span class="ss">&#x27;drama&#x27;</span>
+   <span class="sk">OR</span> genre = <span class="ss">&#x27;horror&#x27;</span>
+  <span class="sk">AND</span> release_year &gt; <span class="sn">2024</span>;</pre></div></div></div><p class="note"><span data-i18n="es">Recuerda: hay 7 series, 3 de drama, 2 de terror, y una sin productora.</span><span data-i18n="en">Remember: there are 7 series, 3 dramas, 2 horror, and one with no studio.</span></p></div></section>
+
+<section class="slide" data-deco="solucion"><div class="deco-corner deco-a deco-activity"></div><div class="slide-inner activity-inner"><span class="solution-badge">✓</span><span class="eyebrow"><span data-i18n="es">SOLUCIÓN</span><span data-i18n="en">SOLUTION</span></span><h2><span data-i18n="es">Cuatro y cuatro (y no son las que esperabas)</span><span data-i18n="en">Four and four (and not the ones you expected)</span></h2><div class="kv" style="grid-template-columns:1fr"><div class="kv-row"><span class="kv-k"><span data-i18n="es">1ª</span><span data-i18n="en">1st</span></span><span class="kv-v"><span data-i18n="es"><strong>4</strong>. Son las series con productora distinta de 1 y no nula: «Hilo de plata» (sin productora) <strong>no sale</strong>.</span><span data-i18n="en"><strong>4</strong>. The series whose studio is not 1 and not NULL: “Silver Thread” (no studio) <strong>does not appear</strong>.</span></span></div><div class="kv-row"><span class="kv-k"><span data-i18n="es">2ª</span><span data-i18n="en">2nd</span></span><span class="kv-v"><span data-i18n="es"><strong>4</strong>. Se evalúa como <code>drama OR (terror AND año &gt; 2024)</code>: los 3 dramas más «Algoritmo rojo».</span><span data-i18n="en"><strong>4</strong>. Evaluated as <code>drama OR (horror AND year &gt; 2024)</code>: the 3 dramas plus “Red Algorithm”.</span></span></div></div></div></section>
+
+<section class="slide" data-deco="3"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">07 · FUNCIONES</span><span data-i18n="en">07 · FUNCTIONS</span></span><h2><span data-i18n="es">Cuatro familias de funciones</span><span data-i18n="en">Four families of functions</span></h2><div class="cards cards-4"><div class="card "><span class="tag"><span data-i18n="es">TEXTO</span><span data-i18n="en">TEXT</span></span><h4><span data-i18n="es">Cadenas</span><span data-i18n="en">Strings</span></h4><p><span data-i18n="es"><code>CONCAT</code>, <code>UPPER</code>, <code>LEFT</code>, <code>SUBSTRING</code>, <code>REPLACE</code>, <code>CHAR_LENGTH</code>.</span><span data-i18n="en"><code>CONCAT</code>, <code>UPPER</code>, <code>LEFT</code>, <code>SUBSTRING</code>, <code>REPLACE</code>, <code>CHAR_LENGTH</code>.</span></p></div><div class="card "><span class="tag"><span data-i18n="es">NÚMEROS</span><span data-i18n="en">NUMBERS</span></span><h4><span data-i18n="es">Cálculo</span><span data-i18n="en">Maths</span></h4><p><span data-i18n="es"><code>ROUND</code>, <code>CEIL</code>, <code>FLOOR</code>, <code>ABS</code>, <code>DIV</code>, <code>MOD</code>.</span><span data-i18n="en"><code>ROUND</code>, <code>CEIL</code>, <code>FLOOR</code>, <code>ABS</code>, <code>DIV</code>, <code>MOD</code>.</span></p></div><div class="card "><span class="tag"><span data-i18n="es">FECHAS</span><span data-i18n="en">DATES</span></span><h4><span data-i18n="es">Tiempo</span><span data-i18n="en">Time</span></h4><p><span data-i18n="es"><code>YEAR</code>, <code>MONTH</code>, <code>DATE_FORMAT</code>, <code>DATEDIFF</code>, <code>DATE_ADD</code>.</span><span data-i18n="en"><code>YEAR</code>, <code>MONTH</code>, <code>DATE_FORMAT</code>, <code>DATEDIFF</code>, <code>DATE_ADD</code>.</span></p></div><div class="card "><span class="tag"><span data-i18n="es">NULOS</span><span data-i18n="en">NULLS</span></span><h4><span data-i18n="es">Sustitutos</span><span data-i18n="en">Stand-ins</span></h4><p><span data-i18n="es"><code>IFNULL</code>, <code>COALESCE</code>.</span><span data-i18n="en"><code>IFNULL</code>, <code>COALESCE</code>.</span></p></div></div><p class="note"><span data-i18n="es">Valen en el <code>SELECT</code>, en el <code>WHERE</code> y en el <code>ORDER BY</code>. Se pueden anidar: la de dentro se evalúa primero.</span><span data-i18n="en">They work in <code>SELECT</code>, <code>WHERE</code> and <code>ORDER BY</code>. They can be nested: the inner one is evaluated first.</span></p></div></section>
+
+<section class="slide" data-deco="4"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">07 · FUNCIONES</span><span data-i18n="en">07 · FUNCTIONS</span></span><h2><span data-i18n="es">Texto: LENGTH no cuenta letras</span><span data-i18n="en">Text: LENGTH does not count letters</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> email, <span class="st">SUBSTRING_INDEX</span>(email, <span class="ss">&#x27;@&#x27;</span>, <span class="sn">1</span>) <span class="sk">AS</span> usuario_correo
+<span class="sk">FROM</span> usuario;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> email, <span class="st">SUBSTRING_INDEX</span>(email, <span class="ss">&#x27;@&#x27;</span>, <span class="sn">1</span>) <span class="sk">AS</span> mail_user
+<span class="sk">FROM</span> member;</pre></div></div><div class="lay-col"><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">8 filas</div><table class="rel"><thead><tr><th>email</th><th>usuario_correo</th></tr></thead><tbody><tr><td>ana.lopez@correo.test</td><td>ana.lopez</td></tr><tr><td>carlos.ruiz@correo.test</td><td>carlos.ruiz</td></tr><tr><td>david.mora@correo.test</td><td>david.mora</td></tr><tr><td>john.smith@correo.test</td><td>john.smith</td></tr><tr><td>lucie.martin@correo.test</td><td>lucie.martin</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">8 rows</div><table class="rel"><thead><tr><th>email</th><th>mail_user</th></tr></thead><tbody><tr><td>ana.lopez@correo.test</td><td>ana.lopez</td></tr><tr><td>carlos.ruiz@correo.test</td><td>carlos.ruiz</td></tr><tr><td>david.mora@correo.test</td><td>david.mora</td></tr><tr><td>john.smith@correo.test</td><td>john.smith</td></tr><tr><td>lucie.martin@correo.test</td><td>lucie.martin</td></tr></tbody></table></div></div><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> <span class="st">LENGTH</span>(<span class="ss">&#x27;canción&#x27;</span>) <span class="sk">AS</span> bytes, <span class="st">CHAR_LENGTH</span>(<span class="ss">&#x27;canción&#x27;</span>) <span class="sk">AS</span> caracteres;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> <span class="st">LENGTH</span>(<span class="ss">&#x27;canción&#x27;</span>) <span class="sk">AS</span> bytes, <span class="st">CHAR_LENGTH</span>(<span class="ss">&#x27;canción&#x27;</span>) <span class="sk">AS</span> characters;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">1 fila</div><table class="rel"><thead><tr><th>bytes</th><th>caracteres</th></tr></thead><tbody><tr><td>8</td><td>7</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">1 row</div><table class="rel"><thead><tr><th>bytes</th><th>characters</th></tr></thead><tbody><tr><td>8</td><td>7</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>LENGTH</code> cuenta <strong>bytes</strong> («ó» ocupa 2); <code>CHAR_LENGTH</code> cuenta <strong>caracteres</strong>.</span><span data-i18n="en"><code>LENGTH</code> counts <strong>bytes</strong> (“ó” takes 2); <code>CHAR_LENGTH</code> counts <strong>characters</strong>.</span></p></div></section>
+
+<section class="slide" data-deco="5"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">07 · FUNCIONES</span><span data-i18n="en">07 · FUNCTIONS</span></span><h2><span data-i18n="es">Números y nulos</span><span data-i18n="en">Numbers and nulls</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> titulo, duracion_min,
+       duracion_min <span class="sk">DIV</span> <span class="sn">60</span> <span class="sk">AS</span> horas,
+       duracion_min <span class="sk">MOD</span> <span class="sn">60</span> <span class="sk">AS</span> minutos
+<span class="sk">FROM</span> episodio
+<span class="sk">WHERE</span> duracion_min &gt; <span class="sn">55</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> title, duration_min,
+       duration_min <span class="sk">DIV</span> <span class="sn">60</span> <span class="sk">AS</span> hours,
+       duration_min <span class="sk">MOD</span> <span class="sn">60</span> <span class="sk">AS</span> minutes
+<span class="sk">FROM</span> episode
+<span class="sk">WHERE</span> duration_min &gt; <span class="sn">55</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">2 filas</div><table class="rel"><thead><tr><th>titulo</th><th>duracion_min</th><th>horas</th><th>minutos</th></tr></thead><tbody><tr><td>Pleamar</td><td>58</td><td>0</td><td>58</td></tr><tr><td>Bajamar</td><td>61</td><td>1</td><td>1</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">2 rows</div><table class="rel"><thead><tr><th>title</th><th>duration_min</th><th>hours</th><th>minutes</th></tr></thead><tbody><tr><td>High Tide</td><td>58</td><td>0</td><td>58</td></tr><tr><td>Ebb Tide</td><td>61</td><td>1</td><td>1</td></tr></tbody></table></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> nombre, precio_anual,
+       <span class="st">IFNULL</span>(precio_anual, precio_mensual * <span class="sn">12</span>) <span class="sk">AS</span> precio_anual_efectivo
+<span class="sk">FROM</span> plan;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> name, yearly_price,
+       <span class="st">IFNULL</span>(yearly_price, monthly_price * <span class="sn">12</span>) <span class="sk">AS</span> effective_yearly_price
+<span class="sk">FROM</span> plan;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">4 filas</div><table class="rel"><thead><tr><th>nombre</th><th>precio_anual</th><th>precio_anual_efectivo</th></tr></thead><tbody><tr><td>Gratuito</td><td><span class="null">NULL</span></td><td>0.00</td></tr><tr><td>Básico</td><td>79.90</td><td>79.90</td></tr><tr><td>Premium</td><td>129.90</td><td>129.90</td></tr><tr><td>Familiar</td><td>179.90</td><td>179.90</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">4 rows</div><table class="rel"><thead><tr><th>name</th><th>yearly_price</th><th>effective_yearly_price</th></tr></thead><tbody><tr><td>Free</td><td><span class="null">NULL</span></td><td>0.00</td></tr><tr><td>Basic</td><td>79.90</td><td>79.90</td></tr><tr><td>Premium</td><td>129.90</td><td>129.90</td></tr><tr><td>Family</td><td>179.90</td><td>179.90</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es"><code>DIV</code> es la división entera y <code>MOD</code> el resto. <code>IFNULL(x, y)</code> devuelve <code>y</code> si <code>x</code> es <code>NULL</code>.</span><span data-i18n="en"><code>DIV</code> is integer division and <code>MOD</code> the remainder. <code>IFNULL(x, y)</code> returns <code>y</code> if <code>x</code> is <code>NULL</code>.</span></p></div></section>
+
+<section class="slide" data-deco="6"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">07 · FUNCIONES</span><span data-i18n="en">07 · FUNCTIONS</span></span><h2><span data-i18n="es">Fechas</span><span data-i18n="en">Dates</span></h2><div class="lay-row" style="grid-template-columns:1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> fecha,
+       <span class="st">DAY</span>(fecha)   <span class="sk">AS</span> dia,
+       <span class="st">MONTH</span>(fecha) <span class="sk">AS</span> mes,
+       <span class="st">YEAR</span>(fecha)  <span class="sk">AS</span> anio
+<span class="sk">FROM</span> valoracion
+<span class="sk">WHERE</span> id_perfil = <span class="sn">1</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> rated_on,
+       <span class="st">DAY</span>(rated_on)   <span class="sk">AS</span> day_num,
+       <span class="st">MONTH</span>(rated_on) <span class="sk">AS</span> month_num,
+       <span class="st">YEAR</span>(rated_on)  <span class="sk">AS</span> year_num
+<span class="sk">FROM</span> rating
+<span class="sk">WHERE</span> id_profile = <span class="sn">1</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">2 filas</div><table class="rel"><thead><tr><th>fecha</th><th>dia</th><th>mes</th><th>anio</th></tr></thead><tbody><tr><td>2026-09-12</td><td>12</td><td>9</td><td>2026</td></tr><tr><td>2026-09-20</td><td>20</td><td>9</td><td>2026</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">2 rows</div><table class="rel"><thead><tr><th>rated_on</th><th>day_num</th><th>month_num</th><th>year_num</th></tr></thead><tbody><tr><td>2026-09-12</td><td>12</td><td>9</td><td>2026</td></tr><tr><td>2026-09-20</td><td>20</td><td>9</td><td>2026</td></tr></tbody></table></div></div></div><div class="lay-col"><div data-i18n="es"><pre class="code sm"><span class="sk">SELECT</span> fecha, <span class="st">DATE_ADD</span>(fecha, <span class="sk">INTERVAL</span> <span class="sn">7</span> <span class="sk">DAY</span>) <span class="sk">AS</span> una_semana_despues
+<span class="sk">FROM</span> valoracion
+<span class="sk">WHERE</span> id_perfil = <span class="sn">1</span>;</pre></div><div data-i18n="en"><pre class="code sm"><span class="sk">SELECT</span> rated_on, <span class="st">DATE_ADD</span>(rated_on, <span class="sk">INTERVAL</span> <span class="sn">7</span> <span class="sk">DAY</span>) <span class="sk">AS</span> one_week_later
+<span class="sk">FROM</span> rating
+<span class="sk">WHERE</span> id_profile = <span class="sn">1</span>;</pre></div><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">2 filas</div><table class="rel"><thead><tr><th>fecha</th><th>una_semana_despues</th></tr></thead><tbody><tr><td>2026-09-12</td><td>2026-09-19</td></tr><tr><td>2026-09-20</td><td>2026-09-27</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">2 rows</div><table class="rel"><thead><tr><th>rated_on</th><th>one_week_later</th></tr></thead><tbody><tr><td>2026-09-12</td><td>2026-09-19</td></tr><tr><td>2026-09-20</td><td>2026-09-27</td></tr></tbody></table></div></div></div></div><p class="note"><span data-i18n="es">Formato español: <code>DATE_FORMAT(fecha, '%d/%m/%Y')</code>. Los nombres de días y meses salen en español tras <code>SET lc_time_names = 'es_ES';</code>.</span><span data-i18n="en">Day/month/year format: <code>DATE_FORMAT(date, '%d/%m/%Y')</code>. Day and month names come out in Spanish after <code>SET lc_time_names = 'es_ES';</code>.</span></p></div></section>
+
+<section class="slide" data-deco="2"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">08 · ERRORES TÍPICOS</span><span data-i18n="en">08 · TYPICAL MISTAKES</span></span><h2><span data-i18n="es">Los errores de las primeras consultas</span><span data-i18n="en">The mistakes of your first queries</span></h2><div class="errs"><div class="errbox"><strong><span data-i18n="es">Alias en el WHERE</span><span data-i18n="en">Alias in the WHERE</span></strong><code data-i18n="es">ERROR 1054 (42S22): Unknown column &#x27;coste_anual&#x27; in &#x27;where clause&#x27;</code><code data-i18n="en">ERROR 1054 (42S22): Unknown column &#x27;yearly_cost&#x27; in &#x27;where clause&#x27;</code></div><div class="errbox"><strong><span data-i18n="es">Texto sin comillas</span><span data-i18n="en">Text without quotes</span></strong><code data-i18n="es">ERROR 1054 (42S22): Unknown column &#x27;terror&#x27; in &#x27;where clause&#x27;</code><code data-i18n="en">ERROR 1054 (42S22): Unknown column &#x27;horror&#x27; in &#x27;where clause&#x27;</code></div><div class="errbox"><strong><span data-i18n="es">Coma de más antes de FROM</span><span data-i18n="en">Extra comma before FROM</span></strong><code data-i18n="es">ERROR 1064 (42000): You have an error in your SQL syntax; check the manual … near &#x27;FROM serie&#x27;</code><code data-i18n="en">ERROR 1064 (42000): You have an error in your SQL syntax; check the manual … near &#x27;FROM series&#x27;</code></div></div><p class="note"><span data-i18n="es">Los peores no avisan: <code>= NULL</code>, <code>NOT IN</code> con <code>NULL</code>, <code>AND</code>/<code>OR</code> sin paréntesis y <code>LIMIT</code> sin <code>ORDER BY</code> devuelven <strong>un resultado, pero equivocado</strong>.</span><span data-i18n="en">The worst ones give no warning: <code>= NULL</code>, <code>NOT IN</code> with <code>NULL</code>, <code>AND</code>/<code>OR</code> without parentheses and <code>LIMIT</code> without <code>ORDER BY</code> return <strong>a result, but a wrong one</strong>.</span></p></div></section>
+
+<section class="slide" data-deco="activity"><div class="deco-corner deco-a deco-activity"></div><div class="slide-inner activity-inner"><span class="activity-badge">?</span><span class="eyebrow"><span data-i18n="es">ACTIVIDAD INDIVIDUAL</span><span data-i18n="en">INDIVIDUAL ACTIVITY</span></span><h2><span data-i18n="es">Una consulta con todo</span><span data-i18n="en">A query with everything</span></h2><p class="para"><span data-i18n="es">Muestra, para las valoraciones de octubre de 2026 con puntuación de 8 o más, el perfil, la serie, la puntuación y la fecha con formato dd/mm/aaaa. Ordénalas de mayor a menor puntuación (y, a igualdad, por fecha) y quédate con las cinco primeras.</span><span data-i18n="en">Show, for the October 2026 ratings with a score of 8 or more, the profile, the series, the score and the date in dd/mm/yyyy format. Sort by score from highest to lowest (and by date on ties) and keep the first five.</span></p><p class="note"><span data-i18n="es">Usa: <code>MONTH</code>, <code>DATE_FORMAT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</span><span data-i18n="en">Use: <code>MONTH</code>, <code>DATE_FORMAT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</span></p></div></section>
+
+<section class="slide" data-deco="solucion"><div class="deco-corner deco-a deco-activity"></div><div class="slide-inner activity-inner"><span class="solution-badge">✓</span><span class="eyebrow"><span data-i18n="es">SOLUCIÓN</span><span data-i18n="en">SOLUTION</span></span><h2><span data-i18n="es">Cinco cláusulas, una consulta</span><span data-i18n="en">Five clauses, one query</span></h2><div class="lay-row" style="grid-template-columns:1.1fr 1fr"><div class="lay-col"><div data-i18n="es"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> id_perfil, id_serie, puntuacion,
+       <span class="st">DATE_FORMAT</span>(fecha, <span class="ss">&#x27;%d/%m/%Y&#x27;</span>) <span class="sk">AS</span> fecha_valoracion
+<span class="sk">FROM</span> valoracion
+<span class="sk">WHERE</span> <span class="st">MONTH</span>(fecha) = <span class="sn">10</span>
+  <span class="sk">AND</span> puntuacion &gt;= <span class="sn">8</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> puntuacion <span class="sk">DESC</span>, fecha
+<span class="sk">LIMIT</span> <span class="sn">5</span>;</pre></div><div data-i18n="en"><pre class="code sm" style="font-size:14px"><span class="sk">SELECT</span> id_profile, id_series, score,
+       <span class="st">DATE_FORMAT</span>(rated_on, <span class="ss">&#x27;%d/%m/%Y&#x27;</span>) <span class="sk">AS</span> rating_date
+<span class="sk">FROM</span> rating
+<span class="sk">WHERE</span> <span class="st">MONTH</span>(rated_on) = <span class="sn">10</span>
+  <span class="sk">AND</span> score &gt;= <span class="sn">8</span>
+<span class="sk">ORDER</span> <span class="sk">BY</span> score <span class="sk">DESC</span>, rated_on
+<span class="sk">LIMIT</span> <span class="sn">5</span>;</pre></div></div><div class="lay-col"><div class="tables-row" data-i18n="es"><div class="reltab"><div class="tname">5 filas</div><table class="rel"><thead><tr><th>id_perfil</th><th>id_serie</th><th>puntuacion</th><th>fecha_valoracion</th></tr></thead><tbody><tr><td>4</td><td>1</td><td>10</td><td>02/10/2026</td></tr><tr><td>4</td><td>3</td><td>9</td><td>03/10/2026</td></tr><tr><td>8</td><td>4</td><td>9</td><td>05/10/2026</td></tr><tr><td>11</td><td>7</td><td>9</td><td>08/10/2026</td></tr><tr><td>3</td><td>5</td><td>8</td><td>01/10/2026</td></tr></tbody></table></div></div><div class="tables-row" data-i18n="en"><div class="reltab"><div class="tname">5 rows</div><table class="rel"><thead><tr><th>id_profile</th><th>id_series</th><th>score</th><th>rating_date</th></tr></thead><tbody><tr><td>4</td><td>1</td><td>10</td><td>02/10/2026</td></tr><tr><td>4</td><td>3</td><td>9</td><td>03/10/2026</td></tr><tr><td>8</td><td>4</td><td>9</td><td>05/10/2026</td></tr><tr><td>11</td><td>7</td><td>9</td><td>08/10/2026</td></tr><tr><td>3</td><td>5</td><td>8</td><td>01/10/2026</td></tr></tbody></table></div></div></div></div></div></section>
+
+<section class="slide slide-final" data-deco="5"><div class="deco-corner deco-a"></div><div class="deco-corner deco-b"></div><div class="slide-inner"><span class="eyebrow"><span data-i18n="es">EN RESUMEN</span><span data-i18n="en">IN SUMMARY</span></span><h2><span data-i18n="es">Cinco ideas para llevarse</span><span data-i18n="en">Five ideas to take away</span></h2><ol class="final-list"><li><strong><span data-i18n="es">SELECT … FROM</span><span data-i18n="en">SELECT … FROM</span></strong> <span data-i18n="es">una consulta pide columnas de una tabla y devuelve otra tabla; el resto de cláusulas son opcionales y mantienen el orden WHERE, ORDER BY, LIMIT.</span><span data-i18n="en">a query asks for columns of a table and returns another table; the other clauses are optional and keep the order WHERE, ORDER BY, LIMIT.</span></li><li><strong><span data-i18n="es">Se ejecuta así:</span><span data-i18n="en">Order of execution:</span></strong> <span data-i18n="es">FROM → WHERE → SELECT → ORDER BY → LIMIT. Por eso el alias no vale en el WHERE.</span><span data-i18n="en">FROM → WHERE → SELECT → ORDER BY → LIMIT. That is why the alias does not work in WHERE.</span></li><li><strong><span data-i18n="es">Filtrar:</span><span data-i18n="en">Filtering:</span></strong> <span data-i18n="es">comparaciones, BETWEEN (incluye extremos), IN, LIKE (% y _) y paréntesis cuando mezclas AND y OR.</span><span data-i18n="en">comparisons, BETWEEN (includes ends), IN, LIKE (% and _) and parentheses when mixing AND and OR.</span></li><li><strong><span data-i18n="es">NULL</span><span data-i18n="en">NULL</span></strong> <span data-i18n="es">no se compara con =: IS NULL. Y hace desaparecer filas en <> y NOT IN.</span><span data-i18n="en">is not compared with =: IS NULL. And it makes rows vanish in <> and NOT IN.</span></li><li><strong><span data-i18n="es">Funciones</span><span data-i18n="en">Functions</span></strong> <span data-i18n="es">de texto, números, fechas y nulos: valen en SELECT, WHERE y ORDER BY.</span><span data-i18n="en">for text, numbers, dates and nulls: they work in SELECT, WHERE and ORDER BY.</span></li></ol></div></section>
+
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button type="button" class="nav-btn" id="btn-prev" onclick="go(-1)" aria-label="Previous slide">‹</button>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="slide-counter" id="slide-counter">1 / 29</span>
+    </div>
+    <button type="button" class="nav-btn" id="btn-next" onclick="go(1)" aria-label="Next slide">›</button>
+  </div>
+  <p class="hint"><span data-i18n="es">Usa las flechas del teclado, haz clic en ‹ › o pulsa pantalla completa para proyectar en clase.</span><span data-i18n="en">Use the arrow keys, click ‹ ›, or hit fullscreen to project in class.</span></p>
+
+</div><!-- /#deck-app -->
+
+<script>
+(function(){
+  var slides = document.querySelectorAll('.slide');
+  var total = slides.length;
+  var idx = 0;
+
+  function render(){
+    slides.forEach(function(s,i){ s.classList.toggle('is-active', i===idx); });
+    document.getElementById('slide-counter').textContent = (idx+1) + ' / ' + total;
+    document.getElementById('progress-fill').style.width = ((idx+1)/total*100) + '%';
+    document.getElementById('btn-prev').disabled = idx===0;
+    document.getElementById('btn-next').disabled = idx===total-1;
+  }
+
+  window.go = function(delta){
+    idx = Math.max(0, Math.min(total-1, idx+delta));
+    render();
+  };
+
+  document.addEventListener('keydown', function(e){
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(1); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(-1); }
+    else if(e.key==='Home'){ idx=0; render(); }
+    else if(e.key==='End'){ idx=total-1; render(); }
+  });
+
+  window.setLang = function(lang){
+    var app = document.getElementById('deck-app');
+    if(app) app.setAttribute('data-lang', lang);
+    document.getElementById('btn-es').classList.toggle('active', lang==='es');
+    document.getElementById('btn-en').classList.toggle('active', lang==='en');
+    try{ localStorage.setItem('ut5-resumen-lang', lang); }catch(e){}
+  };
+
+  window.toggleFullscreen = function(){
+    var stage = document.getElementById('stage');
+    if(!document.fullscreenElement){
+      if(stage.requestFullscreen) stage.requestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+    }
+  };
+
+  window.setTheme = function(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    var icon = document.getElementById('theme-icon');
+    var labelEs = document.querySelector('#theme-label [data-i18n="es"]');
+    var labelEn = document.querySelector('#theme-label [data-i18n="en"]');
+    if(theme === 'dark'){
+      if(icon) icon.textContent = '☀️';
+      if(labelEs) labelEs.textContent = 'Modo claro';
+      if(labelEn) labelEn.textContent = 'Light mode';
+    } else {
+      if(icon) icon.textContent = '🌙';
+      if(labelEs) labelEs.textContent = 'Modo oscuro';
+      if(labelEn) labelEn.textContent = 'Dark mode';
+    }
+    try{ localStorage.setItem('ut5-resumen-theme', theme); }catch(e){}
+  };
+  window.toggleTheme = function(){
+    var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    setTheme(current === 'dark' ? 'light' : 'dark');
+  };
+  try{
+    var savedTheme = localStorage.getItem('ut5-resumen-theme');
+    if(savedTheme) setTheme(savedTheme);
+  }catch(e){}
+
+  try{
+    var saved = localStorage.getItem('ut5-resumen-lang');
+    if(saved) setLang(saved);
+  }catch(e){}
+
+  render();
+})();
+</script>
+
+
+<script>
+(function(){
+  var body = document.body;
+  var tg = document.querySelector('.sidebar-toggle');
+  var bd = document.querySelector('.sidebar-backdrop');
+  var sb = document.querySelector('.sidebar');
+  if(!tg || !bd || !sb) return;
+  var KEY = 'bbdd-sidebar';
+  function isNarrow(){ return window.matchMedia('(max-width:880px)').matches; }
+  function setCollapsed(collapsed, remember){
+    body.classList.toggle('sidebar-collapsed', collapsed);
+    if(remember){
+      try{ localStorage.setItem(KEY, collapsed ? 'collapsed' : 'open'); }catch(e){}
+    }
+  }
+  var saved = null;
+  try{ saved = localStorage.getItem(KEY); }catch(e){}
+  if(saved === 'collapsed' || saved === 'open'){
+    setCollapsed(saved === 'collapsed', false);
+  } else {
+    setCollapsed(isNarrow(), false);
+  }
+  tg.addEventListener('click', function(){
+    setCollapsed(!body.classList.contains('sidebar-collapsed'), true);
+  });
+  bd.addEventListener('click', function(){ setCollapsed(true, true); });
+  sb.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(isNarrow()){ setCollapsed(true, true); }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var app=document.getElementById('deck-app'); if(!app) return;
+  var busy=false;
+  function shrink(s){
+    s.querySelectorAll('pre.code').forEach(function(p){
+      if(p.offsetParent===null) return;
+      if(!p.dataset.fs) p.dataset.fs=parseFloat(getComputedStyle(p).fontSize);
+      var f=parseFloat(p.dataset.fs); p.style.fontSize=f+'px';
+      while(p.scrollWidth>p.clientWidth+1 && f>8.5){ f-=0.5; p.style.fontSize=f+'px'; }
+    });
+    s.querySelectorAll('.reltab').forEach(function(r){
+      if(r.offsetParent===null) return;
+      var t=r.querySelector('table.rel'); if(!t) return;
+      if(!r.dataset.fs) r.dataset.fs=parseFloat(getComputedStyle(t).fontSize);
+      var f=parseFloat(r.dataset.fs); t.style.fontSize=f+'px';
+      while(r.scrollWidth>r.clientWidth+1 && f>8.5){ f-=0.5; t.style.fontSize=f+'px'; }
+    });
+  }
+  function fit(){
+    if(busy) return; busy=true;
+    var s=app.querySelector('.slide.is-active');
+    if(s && !s.classList.contains('slide-title')){
+      var inn=s.querySelector('.slide-inner'); inn.style.zoom=1; shrink(s);
+      var cs=getComputedStyle(s), lim=s.getBoundingClientRect().bottom-parseFloat(cs.paddingBottom)+4;
+      function bot(){var m=0;inn.querySelectorAll('*').forEach(function(e){if(e.offsetParent===null)return;var r=e.getBoundingClientRect();if(r.height>0)m=Math.max(m,r.bottom);});return m;}
+      var z=1.3; inn.style.zoom=z; shrink(s);
+      while(z>1 && bot()>lim){ z=Math.round((z-0.05)*100)/100; inn.style.zoom=z; shrink(s); }
+      if(z<=1){ inn.style.zoom=1; shrink(s); }
+    }
+    busy=false;
+  }
+  var mo=new MutationObserver(fit);
+  app.querySelectorAll('.slide').forEach(function(x){ mo.observe(x,{attributes:true,attributeFilter:['class']}); });
+  mo.observe(app,{attributes:true,attributeFilter:['data-lang']});
+  window.addEventListener('resize',fit); document.addEventListener('fullscreenchange',function(){setTimeout(fit,60);});
+  setTimeout(fit,50); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

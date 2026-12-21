@@ -1,0 +1,326 @@
+// ============================================================
+// UT4 · Physical design · LAB: building the Marathon database
+// 1st year DAM (bilingual) — Marina Preciados Agapito
+// English GIFT question bank. Guided lab, one category per step:
+//   Step 1 create the database · Step 2 order of creation ·
+//   Step 3 plan and studio · Step 4 member and series ·
+//   Step 5 profile and episode · Step 6 rating (junction table) ·
+//   Step 7 debugging the script · Step 8 vocabulary.
+// Case: Marathon (series streaming platform). Identifiers follow the
+// English script (plan, studio, member, series, profile, episode,
+// rating) with the id_ prefix for foreign keys (id_plan, id_member...).
+// All errors, codes and results were checked on MySQL 8.0.
+// To import into Moodle: Question bank > Import > GIFT format >
+// select this file. Essay questions have the model answer in a
+// comment line above them (// MODEL ANSWER).
+// ============================================================
+
+
+$CATEGORY: $course$/UT4 (English)/Step 1 · Create the database
+
+::S1-1 Create it safely::Write the statement that creates a database called marathon only if it does not exist yet. {
+	=CREATE DATABASE IF NOT EXISTS marathon*
+	=CREATE SCHEMA IF NOT EXISTS marathon*
+}
+
+::S1-2 Choose the database::Write the statement that tells MySQL to work with the database marathon. {
+	=USE marathon*
+}
+
+::S1-3 Creating it twice::You run CREATE DATABASE marathon; twice in a row, without IF NOT EXISTS. What happens the second time? {
+	=ERROR 1007\: Can't create database 'marathon'; database exists #Correct. IF NOT EXISTS would have avoided the error.
+	~The database is created again and the old data is kept #There is only one database with that name.
+	~The database is overwritten and its tables are lost #MySQL never overwrites a database silently.
+	~Nothing happens and there is no message #MySQL reports the error.
+}
+
+::S1-4 Deleting a database::Which statement deletes the database and everything inside it, without failing if it does not exist? {
+	=DROP DATABASE IF EXISTS marathon; #Correct. There is no undo\: tables and rows are gone.
+	~TRUNCATE DATABASE marathon; #TRUNCATE works on tables, not on databases.
+	~DELETE DATABASE marathon; #DELETE removes rows, not databases.
+	~REMOVE DATABASE IF EXISTS marathon; #REMOVE is not an SQL command.
+}
+
+::S1-5 SHOW DATABASES::SHOW DATABASES; lists the tables of the database you are using. {FALSE#It lists the databases on the server. The tables are listed with SHOW TABLES;#It lists the databases on the server. The tables are listed with SHOW TABLES;}
+
+::S1-6 No database selected::You write CREATE TABLE plan (id INT); and MySQL answers ERROR 1046\: No database selected. What did you forget? {
+	=USE marathon; (or to write the database name before the table) #Correct. Without a current database, MySQL does not know where to create the table.
+	~A semicolon at the end #A missing semicolon gives a syntax error (1064), not this one.
+	~To write PRIMARY KEY #A table without primary key is valid.
+	~To write IF NOT EXISTS #That is not related to the current database.
+}
+
+
+
+$CATEGORY: $course$/UT4 (English)/Step 2 · Order of creation
+
+::S2-1 Four rounds::The script creates the seven tables in four rounds. Match each round with its tables. {
+	=Round 1 · no foreign keys -> plan and studio
+	=Round 2 · point to round 1 -> member and series
+	=Round 3 · point to member or series -> profile and episode
+	=Round 4 · point to profile and series -> rating
+}
+
+::S2-2 Wrong order::In the script, CREATE TABLE member comes before CREATE TABLE plan, and member has FOREIGN KEY (id_plan) REFERENCES plan(id). MySQL answers ERROR 1824\: Failed to open the referenced table 'plan'. Why? {
+	=The parent table must exist before a child table can point to it #Correct. Parent tables are always created first.
+	~Because id_plan has the wrong data type #A type mismatch gives a different error.
+	~Because plan has no rows yet #Rows are not needed to create a foreign key; only the table.
+	~Because member has too many columns #The number of columns is not the problem.
+}
+
+::S2-3 Dropping a parent::The table member still exists and you run DROP TABLE plan; What happens? {
+	=ERROR 3730\: Cannot drop table 'plan' referenced by a foreign key constraint #Correct. To drop tables you go in the opposite order\: children first, then parents.
+	~plan is dropped and member keeps working #MySQL protects the foreign key.
+	~plan is dropped and member is dropped too #DROP TABLE never drops other tables.
+	~plan is emptied but not dropped #That would be TRUNCATE, and it is also refused here.
+}
+
+::S2-4 Order in the script::A foreign key can point to a table that is created later in the same script. {FALSE#The referenced table must already exist. Create the parent first.#The referenced table must already exist. Create the parent first.}
+
+
+
+$CATEGORY: $course$/UT4 (English)/Step 3 · plan and studio
+
+::S3-1 Which data type?::Match each column with the most appropriate data type. {
+	=monthly_price · 12.99 euros -> DECIMAL(5,2)
+	=country · ES, US, FR -> CHAR(2)
+	=release_year · 2024 -> SMALLINT UNSIGNED
+	=genre · only 'drama', 'comedy' or 'horror' -> ENUM('drama','comedy','horror')
+}
+
+::S3-2 Money::Why do we store prices as DECIMAL and never as FLOAT? {
+	=DECIMAL is exact; FLOAT is approximate and accumulates rounding errors #Correct.
+	~DECIMAL uses less space than FLOAT #Not necessarily; the reason is accuracy.
+	~FLOAT cannot store decimals #It can, but only approximately.
+	~MySQL does not allow FLOAT in primary keys or prices #It allows FLOAT; it is just a bad idea for money.
+}
+
+::S3-3 CHECK on the price::The yearly plan must be cheaper than twelve monthly payments. Complete the constraint\: CHECK (yearly_price {=<} monthly_price * 12)
+
+::S3-4 Which plan is rejected?::Table plan has CHECK (yearly_price < monthly_price * 12). The monthly price is 10. Which INSERT is rejected? {
+	=yearly_price \= 130 #130 < 120 is false, so MySQL answers ERROR 3819\: Check constraint 'plan_chk_1' is violated.
+	~yearly_price \= 100 #100 < 120 is true.
+	~yearly_price \= 119.99 #119.99 < 120 is true.
+	~yearly_price \= NULL #The condition is unknown, and CHECK only rejects what is false. NULL is accepted.
+}
+
+::S3-5 UNIQUE::With name VARCHAR(20) NOT NULL UNIQUE, two plans cannot be called 'Basic'. The second INSERT fails with error 1062 (Duplicate entry). {TRUE#Correct\: UNIQUE does not allow repeated values in the column.#Correct\: UNIQUE does not allow repeated values in the column.}
+
+::S3-6 AUTO_INCREMENT::The column is id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY. How do you insert a new studio? {
+	=INSERT INTO studio (name, country) VALUES ('Red Cloud', 'US'); #Correct. MySQL numbers the id by itself, so we leave it out.
+	~INSERT INTO studio (id, name, country) VALUES (NULL, ...) is the only valid way #Writing id is allowed, but not required.
+	~You must look for the next free id and write it #That is exactly what AUTO_INCREMENT avoids.
+	~You cannot insert rows into a table with AUTO_INCREMENT #You can.
+}
+
+::S3-7 Missing constraint::Two studios cannot have the same name. Complete the table\: CREATE TABLE studio (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(60) NOT NULL {=UNIQUE}, country CHAR(2) NOT NULL);
+
+
+
+$CATEGORY: $course$/UT4 (English)/Step 4 · member and series
+
+::S4-1 Policies::Match each foreign key policy with its effect. {
+	=ON DELETE RESTRICT on member.id_plan -> A plan that still has members cannot be deleted
+	=ON DELETE SET NULL on series.id_studio -> If the studio is deleted, its series stay with NULL
+	=ON DELETE CASCADE on profile.id_member -> Deleting a member deletes their profiles
+	=ON UPDATE CASCADE -> If the parent id changes, the children values change too
+}
+
+::S4-2 Why NULL?::Why must series.id_studio allow NULL? {
+	=Because ON DELETE SET NULL has to be able to write NULL there #Correct. With NOT NULL, SET NULL could not work.
+	~Because every foreign key must allow NULL #Foreign keys can be NOT NULL (id_plan in member is).
+	~Because studios are optional in the database #The reason is the policy, not the table.
+	~Because INT UNSIGNED cannot be NOT NULL #It can.
+}
+
+::S4-3 Age check::The table member has age TINYINT UNSIGNED CHECK (age >\= 14). What happens with INSERT INTO member (email, age, id_plan) VALUES ('kid@mail.com', 12, 1); {
+	=ERROR 3819\: Check constraint 'member_chk_1' is violated #Correct. 12 >\= 14 is false.
+	~ERROR 1062\: Duplicate entry #That is for UNIQUE or primary key violations.
+	~ERROR 1452\: Cannot add or update a child row #That is for foreign keys.
+	~The row is inserted with age 14 #MySQL never corrects the value.
+}
+
+::S4-4 DEFAULT::If we INSERT a member without writing the column language, and language has DEFAULT 'en', the new row gets 'en'. {TRUE#Correct. The DEFAULT is used when the INSERT gives no value.#Correct. The DEFAULT is used when the INSERT gives no value.}
+
+::S4-5 Missing value::INSERT INTO member (age, id_plan) VALUES (30, 1); gives ERROR 1364\: Field 'email' doesn't have a default value. Why? {
+	=email is NOT NULL and has no DEFAULT, so the INSERT has to give it a value #Correct.
+	~Because age comes before email #The order of the columns does not matter.
+	~Because email is UNIQUE #UNIQUE would cause error 1062, and only with repeated values.
+	~Because id_plan is not a number #id_plan is fine.
+}
+
+::S4-6 A series without a studio::INSERT INTO series (title, release_year, genre, id_studio) VALUES ('Ghost', 2024, 'drama', 99); gives ERROR 1452\: Cannot add or update a child row. What is the cause? {
+	=There is no studio with id 99 in the parent table #Correct. A foreign key only accepts values that exist in the parent table (or NULL).
+	~The genre is not valid #An invalid genre gives a different error (1265).
+	~The title is too short #The title is fine.
+	~release_year must be NULL #It can be NULL, but it is not mandatory.
+}
+
+::S4-7 Closed list::INSERT INTO series (title, release_year, genre, id_studio) VALUES ('X', 2024, 'musical', 1); gives ERROR 1265\: Data truncated for column 'genre'. What is the cause? {
+	='musical' is not one of the values of the ENUM #Correct. An ENUM only accepts the listed values.
+	~'musical' is longer than the column #ENUM is not limited by length but by its list.
+	~genre is a foreign key #It is not.
+	~release_year cannot be 2024 #Any SMALLINT UNSIGNED value is valid.
+}
+
+::S4-8 The foreign key clause::Inside CREATE TABLE member, write the clause that makes id_plan a foreign key of plan(id). (Write only the clause, without ON DELETE.) {
+	=FOREIGN KEY (id_plan) REFERENCES plan(id)*
+	=FOREIGN KEY (id_plan) REFERENCES plan (id)*
+}
+
+
+
+$CATEGORY: $course$/UT4 (English)/Step 5 · profile and episode
+
+::S5-1 Which profile is rejected?::Table profile has CONSTRAINT uq_member_name UNIQUE (id_member, name) and already contains (id_member \= 1, name \= 'Kids'). Which INSERT is rejected? {
+	=(1, 'Kids') #Correct. The pair already exists\: ERROR 1062 Duplicate entry '1-Kids' for key 'profile.uq_member_name'.
+	~(2, 'Kids') #Another member can have a profile called Kids\: the pair is different.
+	~(1, 'Ana') #Same member, another name\: the pair is different.
+	~(3, 'Teens') #The pair is new.
+}
+
+::S5-2 The pair::UNIQUE (id_member, name) means that a profile name can be used by one member only in the whole platform. {FALSE#No\: only the pair must be unique. Two members can both have a profile called Kids.#No\: only the pair must be unique. Two members can both have a profile called Kids.}
+
+::S5-3 Deleting a member::A member has three profiles. You delete the member. What happens to the profiles? {
+	=They are deleted too, because of ON DELETE CASCADE #Correct.
+	~They stay with id_member \= NULL #That would be SET NULL, and id_member is NOT NULL.
+	~MySQL refuses to delete the member #That would be RESTRICT or NO ACTION.
+	~They stay with the old id_member #That would break the foreign key.
+}
+
+::S5-4 Composite key::The primary key of episode is (id_series, season, episode_number). Why is it composite? {
+	=Season 1, episode 1 exists in every series; only together with the series does the combination identify one episode #Correct.
+	~Because MySQL does not allow a single-column primary key in a child table #It does. We chose a composite key because of the data.
+	~To make the table faster to create #It is a design decision, not a speed trick.
+	~Because a primary key needs at least three columns #A primary key can have one or many columns.
+}
+
+::S5-5 Which episode is rejected?::Table episode already contains the row (id_series \= 1, season \= 1, episode_number \= 1). Which INSERT is rejected? {
+	=(1, 1, 1, 'Pilot again', 50) #Correct\: ERROR 1062 Duplicate entry '1-1-1' for key 'episode.PRIMARY'.
+	~(1, 1, 2, 'Second', 50) #Another episode number\: the combination is new.
+	~(1, 2, 1, 'New season', 45) #Another season\: the combination is new.
+	~(2, 1, 1, 'Other series', 40) #Another series\: the combination is new.
+}
+
+::S5-6 NULL in a primary key::In a composite primary key, one of the columns may be NULL as long as the whole combination is unique. {FALSE#Every column of a primary key is NOT NULL.#Every column of a primary key is NOT NULL.}
+
+::S5-7 Duration::episode has duration_min SMALLINT UNSIGNED NOT NULL CHECK (duration_min > 0). What happens if you insert an episode with duration_min \= 0? {
+	=ERROR 3819\: Check constraint 'episode_chk_1' is violated #Correct. 0 > 0 is false.
+	~ERROR 1364\: Field doesn't have a default value #The value 0 is given, so it is not missing.
+	~The row is inserted; 0 is a valid number #Valid for the type, not for the CHECK.
+	~ERROR 1452\: Cannot add or update a child row #That is for foreign keys.
+}
+
+::S5-8 Why CASCADE?::episode.id_series uses ON DELETE CASCADE. Which is the best reason? {
+	=An episode makes no sense without its series #Correct.
+	~Episodes are less important than series #Importance is not the criterion\: dependence is.
+	~CASCADE is faster than RESTRICT #The policy is chosen by meaning, not by speed.
+	~Because id_series is not NULL #NOT NULL does not decide the policy.
+}
+
+
+
+$CATEGORY: $course$/UT4 (English)/Step 6 · rating (junction table)
+
+::S6-1 Primary key of rating::The primary key of rating is (id_profile, id_series). What business rule does it enforce? {
+	=A profile can rate a series only once #Correct.
+	~A series can only be rated by one profile #Many profiles can rate the same series.
+	~A profile can rate only one series #A profile can rate many series.
+	~Every rating must have a different score #Scores can repeat.
+}
+
+::S6-2 Columns and constraints::Match each column or pair of columns of rating with the constraint that protects it. {
+	=score -> CHECK (score BETWEEN 1 AND 10)
+	=rated_on -> DATE NOT NULL
+	=id_profile -> FOREIGN KEY to profile(id) with CASCADE
+	=(id_profile, id_series) -> Composite PRIMARY KEY
+}
+
+::S6-3 Rating the same series twice::Profile 1 has rated series 1 with a 9. Which INSERT into rating is rejected? {
+	=(1, 1, 7, '2026-10-02') #Correct\: ERROR 1062 Duplicate entry '1-1' for key 'rating.PRIMARY'.
+	~(1, 2, 7, '2026-10-02') #Same profile, another series\: allowed.
+	~(2, 1, 7, '2026-10-02') #Another profile, same series\: allowed.
+	~(2, 2, 7, '2026-10-02') #Another profile and another series\: allowed.
+}
+
+::S6-4 Score out of range::What happens with INSERT INTO rating VALUES (1, 2, 11, '2026-10-02'); {
+	=ERROR 3819\: Check constraint 'rating_chk_1' is violated #Correct. 11 is not between 1 and 10.
+	~ERROR 1062\: Duplicate entry #The pair (1, 2) is new.
+	~The score is saved as 10 #MySQL never fixes values.
+	~ERROR 1064\: syntax error #The statement is correct SQL.
+}
+
+::S6-5 A chain reaction::DELETE FROM series WHERE id \= 1; Series 1 has episodes and ratings, and both tables use ON DELETE CASCADE. What disappears? {
+	=The series, its episodes and its ratings #Correct. One DELETE can remove many rows in other tables.
+	~Only the series #The children are removed too.
+	~The series and its episodes, but not the ratings #Both child tables use CASCADE.
+	~Nothing\: MySQL answers ERROR 1451 #Error 1451 would appear with RESTRICT or NO ACTION.
+}
+
+
+
+$CATEGORY: $course$/UT4 (English)/Step 7 · Debugging the script
+
+::S7-1 Error codes (1)::Match each MySQL error with its meaning. {
+	=1064 -> Syntax error
+	=1050 -> The table already exists
+	=1046 -> No database selected
+	=1824 -> Failed to open the referenced table (wrong order of creation)
+}
+
+::S7-2 Error codes (2)::Match each MySQL error with its cause. {
+	=1062 -> Duplicate entry in a UNIQUE column or primary key
+	=1452 -> The parent row does not exist
+	=1451 -> The parent row still has children
+	=3819 -> A CHECK constraint is violated
+}
+
+::S7-3 Find the typo::[html]MySQL answers ERROR 1064 near 'b INT)' for this statement. What is wrong?<br><pre>CREATE TABLE t (a INT b INT);</pre> {
+	=There is a comma missing between the two column definitions #Correct. Always read the text after 'near'\: the mistake is just before it.
+	~The table name t is too short #Any valid name works.
+	~INT needs a size, as in INT(10) #INT does not need a size.
+	~CREATE TABLE cannot have two columns #It can have many.
+}
+
+::S7-4 Running the script twice::You run the whole script a second time and the first CREATE TABLE plan fails with ERROR 1050\: Table 'plan' already exists. Which change lets the script run again without errors and with a clean start? {
+	=Add DROP TABLE IF EXISTS before each CREATE TABLE (children before parents), or DROP DATABASE IF EXISTS at the beginning #Correct. For a clean start, drop first.
+	~Delete the semicolons #Semicolons are needed.
+	~Write the table names in capital letters #That is not the problem.
+	~Add AUTO_INCREMENT to every column #It has nothing to do with it.
+}
+
+// MODEL ANSWER (S7-5): The table episode has a foreign key that points to series, but series does not exist yet when episode is created. Parent tables must be created first, so CREATE TABLE series has to be moved before CREATE TABLE episode (and studio before series).
+::S7-5 Fix a colleague's script::A classmate sends you this error\: ERROR 1824 (HY000)\: Failed to open the referenced table 'series' while creating the table episode. In two or three sentences, explain in English what is wrong and how to fix it. {}
+
+// MODEL ANSWER (S7-6): (a) MySQL refuses: error 1451, because member.id_plan uses ON DELETE RESTRICT and a plan with subscribers cannot disappear. (b) The studio is deleted and its series stay, with id_studio set to NULL, because series.id_studio uses ON DELETE SET NULL.
+::S7-6 Two deletions::Explain in English, in three or four sentences, what happens (and why) in each case\: (a) you delete a plan that still has members; (b) you delete a studio that still has series. {}
+
+
+
+$CATEGORY: $course$/UT4 (English)/Step 8 · Vocabulary
+
+::S8-1 Key words::Match each term with its definition. {
+	=Parent table -> The table whose primary key is referenced
+	=Child table -> The table that contains the foreign key
+	=Constraint -> A rule that every row must obey
+	=Composite key -> A key made of two or more columns
+}
+
+::S8-2 Foreign key::A column that points to the primary key of another table is called a {=foreign} key.
+
+::S8-3 DDL::The SQL commands that create or change the structure (CREATE, ALTER, DROP) belong to the {=DDL} sublanguage. (three letters)
+
+::S8-4 To cascade::In the sentence "the change cascades to the child rows", cascades means... {
+	=it spreads automatically from the parent to the children #Correct.
+	~it is cancelled #That would be "rolled back".
+	~it is stored in a backup #No backup is involved.
+	~it is ignored by the database #The opposite\: it is applied.
+}
+
+::S8-5 Referential integrity::Referential integrity means that... {
+	=every foreign key value matches an existing primary key value (or is NULL) #Correct.
+	~every table has a primary key #That is entity integrity.
+	~all the columns have the same data type #Not at all.
+	~the database cannot be deleted #Unrelated.
+}
+
